@@ -1,0 +1,233 @@
+html[data-workbench-theme="stardew"]{
+  --bg:#eee3c6;
+  --card:#fff8e5;
+  --surface:#fff8e5;
+  --text:#4a3828;
+  --muted:#8a7458;
+  --border:#c5a576;
+  --accent:#5c7543;
+  --accent-soft:#e6ebcb;
+  --expense:#b55d43;
+  --income:#4f7b47;
+  --green:#557a48;
+  --red:#b95f49;
+  --red-soft:#f6e1d2;
+  --amber:#a97832;
+  --amber-soft:#f5e8c8;
+  --blue:#617f93;
+  --blue-soft:#e2ebea;
+  --gray:#857b68;
+  --gray-soft:#eee7d7;
+  --wb-input:#fffaf0;
+  --wb-secondary:#eee2c7;
+  --wb-radius:8px;
+  --wb-border:2px;
+  --wb-shadow:3px 3px 0 rgba(83,60,37,.13);
+}
+html[data-workbench-theme="chiikawa"]{
+  --bg:#fff5f3;
+  --card:#fffefd;
+  --surface:#fffefd;
+  --text:#51494d;
+  --muted:#a08e96;
+  --border:#ecd9e0;
+  --accent:#6f9fbc;
+  --accent-soft:#e9f4f9;
+  --expense:#d4778b;
+  --income:#589a81;
+  --green:#62a189;
+  --red:#d78191;
+  --red-soft:#fff0f3;
+  --amber:#c39a55;
+  --amber-soft:#fff6df;
+  --blue:#73a4c1;
+  --blue-soft:#edf6fa;
+  --gray:#a2949c;
+  --gray-soft:#f5f0f3;
+  --wb-input:#fffafc;
+  --wb-secondary:#f7eef2;
+  --wb-radius:19px;
+  --wb-border:1.5px;
+  --wb-shadow:0 8px 24px rgba(128,96,112,.07);
+}
+html.workbench-embedded,html.workbench-embedded body{min-height:100%;background-color:var(--bg);color:var(--text)}
+html.workbench-embedded body{background-attachment:fixed;background-position:center;background-size:520px auto}
+html[data-workbench-theme="stardew"].workbench-embedded body{background-image:linear-gradient(rgba(242,234,214,.91),rgba(242,234,214,.95)),url("assets/workbench/stardew-pattern.jpg")}
+html[data-workbench-theme="chiikawa"].workbench-embedded body{background-image:linear-gradient(rgba(255,249,247,.93),rgba(255,249,247,.96)),url("assets/workbench/chiikawa-paper.jpg");background-size:cover}
+.workbench-embedded .card,.workbench-embedded .stat-chip,.workbench-embedded .tx-group,.workbench-embedded .bars-card,.workbench-embedded .modal,.workbench-embedded .composer,.workbench-embedded .quadrant,.workbench-embedded .archive,.workbench-embedded .calendar-dialog{border:var(--wb-border) solid var(--border);border-radius:var(--wb-radius);background:var(--card);box-shadow:var(--wb-shadow);color:var(--text)}
+.workbench-embedded input,.workbench-embedded select,.workbench-embedded .task-input,.workbench-embedded .quadrant-select{border:1.5px solid var(--border);border-radius:calc(var(--wb-radius) - 1px);background:var(--wb-input);color:var(--text)}
+.workbench-embedded input:focus,.workbench-embedded select:focus{border-color:var(--accent)}
+.workbench-embedded .btn-primary,.workbench-embedded .add-button,.workbench-embedded .modal-foot button.primary{border-radius:calc(var(--wb-radius) - 1px);background:var(--accent);color:#fff}
+.workbench-embedded .btn-row button,.workbench-embedded .btn-outline,.workbench-embedded .btn-mini,.workbench-embedded .modal-foot button,.workbench-embedded .routine-manage,.workbench-embedded .back-today,.workbench-embedded .button-secondary,.workbench-embedded .calendar-nav,.workbench-embedded .calendar-close{border:1px solid var(--border);border-radius:calc(var(--wb-radius) - 1px);background:var(--wb-secondary);color:var(--text)}
+.workbench-embedded .chip{border:1px solid var(--border);background:var(--card);color:var(--muted)}
+.workbench-embedded .chip.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.workbench-embedded .toast,.workbench-embedded #toast{border:1px solid var(--border);background:color-mix(in srgb,var(--text) 92%,transparent);color:var(--card)}
+.workbench-embedded .sidebar{display:flex;position:sticky;inset:0 auto auto;z-index:20;flex-direction:row;gap:7px;width:100%;height:auto;margin:0;padding:10px max(14px,calc((100% - 940px)/2));overflow-x:auto;border:0;border-bottom:var(--wb-border) solid var(--border);background:color-mix(in srgb,var(--card) 95%,transparent);box-shadow:none;backdrop-filter:blur(12px)}
+.workbench-embedded .sidebar .logo,.workbench-embedded .sidebar .side-hint{display:none}
+.workbench-embedded .sidebar .nav-item{flex:1;justify-content:center;width:auto;min-width:100px;margin:0;padding:9px 14px;border:1.5px solid transparent;border-radius:calc(var(--wb-radius) - 1px);color:var(--muted);white-space:nowrap}
+.workbench-embedded .sidebar .nav-item:hover{background:var(--wb-secondary)}
+.workbench-embedded .sidebar .nav-item.active{border-color:var(--border);background:var(--accent-soft);color:var(--accent)}
+.workbench-embedded .app{width:auto;max-width:980px;margin:0 auto;padding:21px 25px 45px}
+.workbench-embedded .tabbar{display:none!important}
+.workbench-embedded .page-head{padding:3px 0 10px}
+.workbench-embedded .card{margin:12px 0}
+.workbench-embedded .btn-primary{width:100%;margin:4px 0 12px}
+.workbench-embedded .seg{background:var(--wb-secondary)}
+.workbench-embedded .seg-btn.active{background:var(--card)}
+.workbench-embedded .cat-item{border:1.5px solid transparent;background:var(--wb-secondary)}
+.workbench-embedded .cat-item.active{border-color:var(--accent);background:var(--accent-soft)}
+.workbench-embedded .nav-btn{background:var(--wb-secondary);color:var(--text)}
+.workbench-embedded .amount-field input{background:transparent}
+.workbench-embedded .ledger-tag{border:1px solid var(--border);background:var(--card);color:var(--muted)}
+.workbench-embedded .cat-tag{background:var(--wb-secondary)}
+.workbench-embedded .add-cat-row button{border-radius:calc(var(--wb-radius) - 1px);background:var(--accent-soft);color:var(--accent)}
+.workbench-embedded .modal-mask{background:rgba(58,44,35,.4)}
+.workbench-embedded .modal{max-width:480px;border-bottom:0}
+.workbench-embedded .tx-row,.workbench-embedded .ledger-row,.workbench-embedded .rec-row{border-color:var(--border)}
+.workbench-embedded .empty{color:var(--muted)}
+.workbench-embedded .topbar{margin-bottom:20px}
+.workbench-embedded .brand-mark{display:none}
+.workbench-embedded .brand{gap:0}
+.workbench-embedded .brand h1{font-size:20px}
+.workbench-embedded .intro,.workbench-embedded .footer{display:none}
+.workbench-embedded .composer{margin-bottom:12px;box-shadow:var(--wb-shadow)}
+.workbench-embedded .task-row{border:1px solid var(--border);background:var(--wb-input)}
+.workbench-embedded .task-row:hover{border-color:var(--accent);box-shadow:none}
+.workbench-embedded .task-row.is-completing{background:var(--accent-soft)}
+.workbench-embedded .routine-strip-icon,.workbench-embedded .archive-icon{background:var(--accent-soft);color:var(--accent)}
+.workbench-embedded .check-button{background:var(--card)}
+.workbench-embedded .calendar-dialog::backdrop{background:rgba(61,47,51,.35)}
+.workbench-embedded .calendar-head{border-color:var(--border)}
+.workbench-embedded .calendar-day.is-selected{border-color:var(--accent);background:var(--accent)}
+.workbench-embedded .calendar-day.is-today{border-color:var(--accent)}
+.workbench-embedded .calendar-day:hover{background:var(--accent-soft)}
+.workbench-embedded .history-banner{border:1px solid var(--border);border-radius:var(--wb-radius);background:var(--accent-soft);color:var(--muted)}
+.workbench-embedded .schedule-option{border-color:var(--border);border-radius:calc(var(--wb-radius) - 1px)}
+.workbench-embedded .schedule-option:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.workbench-embedded .dialog-actions .add-button{min-height:41px}
+.workbench-embedded .difficulty-none{border-color:var(--border);color:var(--muted)}
+.workbench-embedded .archive-list .task-row{background:var(--wb-secondary)}
+.workbench-embedded .quadrant::before{height:4px}
+html[data-workbench-theme="stardew"] .task-input,html[data-workbench-theme="stardew"] .quadrant-select{background:var(--wb-input)}
+html[data-workbench-theme="stardew"] .task-input:focus,html[data-workbench-theme="stardew"] .quadrant-select:focus{border-color:var(--accent);background:var(--card);outline-color:rgba(92,117,67,.14)}
+html[data-workbench-theme="stardew"] .progress-track{background:#ddd2b8}
+html[data-workbench-theme="stardew"] .q-number{font-family:ui-monospace,monospace}
+html[data-workbench-theme="stardew"] .calendar-day.is-selected{box-shadow:2px 2px 0 rgba(73,54,36,.18)}
+html[data-workbench-theme="chiikawa"] .sidebar .nav-item.active{border-color:#e3e0e7}
+html[data-workbench-theme="chiikawa"] .task-input:hover,html[data-workbench-theme="chiikawa"] .quadrant-select:hover{background:#fff3f6}
+html[data-workbench-theme="chiikawa"] .task-input:focus,html[data-workbench-theme="chiikawa"] .quadrant-select:focus{border-color:#b9d5e3;background:#fff;outline-color:rgba(111,159,188,.12)}
+html[data-workbench-theme="chiikawa"] .modal-mask{border-radius:0}
+html[data-workbench-theme="chiikawa"] .modal{border-radius:24px 24px 0 0}
+html[data-workbench-theme="chiikawa"] .q-number{border-radius:12px}
+@media(min-width:900px){
+  html.workbench-embedded body{padding-left:0}
+  .workbench-embedded .app{padding-top:23px}
+  .workbench-embedded #addAmountCard{max-width:440px}
+  .workbench-embedded #viewMeGrid{gap:0 20px}
+}
+@media(max-width:760px){
+  .workbench-embedded .app{width:auto;max-width:620px;padding:16px 14px 35px}
+  .workbench-embedded .sidebar{padding:8px 10px;gap:4px}
+  .workbench-embedded .sidebar .nav-item{min-width:0;padding:9px 8px;font-size:12px}
+  .workbench-embedded .sidebar .nav-item .ico{display:none}
+  .workbench-embedded .page-head{padding:3px 0 7px}
+  .workbench-embedded .card{margin:10px 0}
+  .workbench-embedded .topbar{margin-bottom:18px}
+  .workbench-embedded .brand h1{font-size:18px}
+  .workbench-embedded .composer{padding:10px}
+}
+@media(max-width:480px){
+  .workbench-embedded .app{width:auto;padding:14px 12px 30px}
+  .workbench-embedded .topbar{gap:10px}
+  .workbench-embedded .day-progress{width:105px}
+  .workbench-embedded .quadrant{border-radius:var(--wb-radius)}
+}
+
+html[data-workbench-theme="stardew"] .diary-page{
+  --pink:#657b47;
+  --pink-dark:#485f34;
+  --pink-soft:#e7ebcf;
+  --cream:#fff8e5;
+  --paper:#fff9e9;
+  --ink:#4a3828;
+  --muted:#8a7458;
+  --line:#d5bc91;
+  --blue:#617f93;
+  --danger:#ae5b43;
+  --shadow:4px 4px 0 rgba(83,60,37,.14);
+}
+html[data-workbench-theme="chiikawa"] .diary-page{
+  --pink:#c9808f;
+  --pink-dark:#a96574;
+  --pink-soft:#f9e9ec;
+  --cream:#fffaf3;
+  --paper:#fffefd;
+  --ink:#51494d;
+  --muted:#a08e96;
+  --line:#ecd9e0;
+  --blue:#78a6c1;
+  --danger:#c9717d;
+  --shadow:0 20px 55px rgba(128,96,112,.11);
+}
+html[data-workbench-theme="stardew"] .review-page{
+  --bg:#eee3c6;
+  --paper:#fff8e5;
+  --ink:#49382a;
+  --muted:#8a7458;
+  --line:#c5a576;
+  --soft:#eee2c7;
+  --accent:#5c7543;
+  --accent-soft:#e6ebcb;
+  --dark:#4a3a2b;
+  --shadow:3px 3px 0 rgba(83,60,37,.13);
+}
+html[data-workbench-theme="chiikawa"] .review-page{
+  --bg:#fff5f3;
+  --paper:#fffefd;
+  --ink:#51494d;
+  --muted:#a08e96;
+  --line:#ecd9e0;
+  --soft:#f5edf1;
+  --accent:#75a3be;
+  --accent-soft:#e9f4f9;
+  --dark:#65545e;
+  --shadow:0 12px 32px rgba(128,96,112,.09);
+}
+.workbench-embedded .diary-page,.workbench-embedded .diary-page .diary-app{background-color:var(--bg);color:var(--ink)}
+html[data-workbench-theme="stardew"].workbench-embedded .diary-page,html[data-workbench-theme="stardew"].workbench-embedded .diary-page .diary-app,html[data-workbench-theme="stardew"].workbench-embedded .diary-page .lock-screen{background:linear-gradient(rgba(242,234,214,.92),rgba(242,234,214,.96)),url("assets/workbench/stardew-pattern.jpg") center/520px auto}
+html[data-workbench-theme="chiikawa"].workbench-embedded .diary-page,html[data-workbench-theme="chiikawa"].workbench-embedded .diary-page .diary-app,html[data-workbench-theme="chiikawa"].workbench-embedded .diary-page .lock-screen{background:linear-gradient(rgba(255,249,247,.92),rgba(255,249,247,.96)),url("assets/workbench/chiikawa-paper.jpg") center/cover}
+.workbench-embedded .diary-page .lock-shell,.workbench-embedded .diary-page .history-panel,.workbench-embedded .diary-page .paper,.workbench-embedded .diary-page .dialog{border:var(--wb-border) solid var(--line);background:var(--paper);box-shadow:var(--shadow)}
+.workbench-embedded .diary-page .lock-shell,.workbench-embedded .diary-page .history-panel,.workbench-embedded .diary-page .dialog{border-radius:var(--wb-radius)}
+.workbench-embedded .diary-page .paper{border-radius:var(--wb-radius)}
+.workbench-embedded .diary-page .primary-button,.workbench-embedded .diary-page .dialog-confirm{background:var(--pink);color:#fff}
+.workbench-embedded .diary-page .soft-button,.workbench-embedded .diary-page .upload-button,.workbench-embedded .diary-page .date-picker{border:1px solid var(--line);border-radius:calc(var(--wb-radius) - 1px);background:var(--wb-input);color:var(--ink)}
+.workbench-embedded .diary-page .password-input input{border-color:var(--line);background:var(--wb-input);color:var(--ink)}
+.workbench-embedded .diary-page .mood-button,.workbench-embedded .diary-page .dialog-cancel{background:var(--wb-secondary);color:var(--muted)}
+.workbench-embedded .diary-page .app-topbar{max-width:1320px;justify-content:flex-end;border-color:var(--line)}
+.workbench-embedded .diary-page .app-brand{display:none}
+.workbench-embedded .diary-page .workspace{width:min(1220px,calc(100% - 40px));padding-top:20px}
+.workbench-embedded .diary-page .privacy-footnote{color:var(--muted)}
+.workbench-embedded .review-page{background-color:var(--bg);color:var(--ink)}
+.workbench-embedded .review-page .app{width:min(1180px,calc(100% - 44px));max-width:1180px;padding:20px 0 42px}
+.workbench-embedded .review-page .topbar{margin-bottom:0;padding-bottom:18px;border-color:var(--line)}
+.workbench-embedded .review-page .brand{gap:13px}
+.workbench-embedded .review-page .brand-mark{display:grid;background:var(--dark)}
+.workbench-embedded .review-page .hero{padding:32px 0 28px}
+.workbench-embedded .review-page .hero h1{font-size:clamp(38px,5vw,58px)}
+.workbench-embedded .review-page .primary-button{border-color:var(--dark);background:var(--dark);color:#fff}
+.workbench-embedded .review-page .stat,.workbench-embedded .review-page .filters,.workbench-embedded .review-page .search input{border-color:var(--line);background:color-mix(in srgb,var(--paper) 70%,transparent)}
+.workbench-embedded .review-page .filter-button.active,.workbench-embedded .review-page .type-option input:checked+label,.workbench-embedded .review-page .empty-icon{background:var(--dark);color:#fff}
+.workbench-embedded .review-page .note-card,.workbench-embedded .review-page dialog,.workbench-embedded .review-page .empty-state{border:var(--wb-border) solid var(--line);border-radius:var(--wb-radius);background:var(--paper);box-shadow:var(--shadow)}
+.workbench-embedded .review-page .note-card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.workbench-embedded .review-page .text-input,.workbench-embedded .review-page .text-select,.workbench-embedded .review-page .note-textarea,.workbench-embedded .review-page .type-switch,.workbench-embedded .review-page .upload-zone{border-color:var(--line);background:var(--wb-input);color:var(--ink)}
+.workbench-embedded .review-page .secondary-button,.workbench-embedded .review-page .icon-button{border-color:var(--line);background:var(--wb-secondary);color:var(--ink)}
+.workbench-embedded .review-page .detail-actions{border-color:var(--line);background:var(--wb-secondary)}
+.workbench-embedded .review-page .status-label.wishlist{color:var(--accent)}
+html[data-workbench-theme="stardew"].workbench-embedded .review-page{background:linear-gradient(rgba(242,234,214,.93),rgba(242,234,214,.96)),url("assets/workbench/stardew-pattern.jpg") center/520px auto}
+html[data-workbench-theme="chiikawa"].workbench-embedded .review-page{background:linear-gradient(rgba(255,249,247,.94),rgba(255,249,247,.97)),url("assets/workbench/chiikawa-paper.jpg") center/cover}
+@media(max-width:720px){
+  .workbench-embedded .diary-page .workspace{width:calc(100% - 24px);padding-top:14px}
+  .workbench-embedded .review-page .app{width:calc(100% - 28px);padding-top:16px}
+  .workbench-embedded .review-page .brand{gap:10px}
+}
+@media(max-height:700px) and (min-width:761px){.sidebar-scene{display:none}}

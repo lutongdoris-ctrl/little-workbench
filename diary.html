@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7e9eb">
+<title>Mellow Diary</title>
+<link rel="stylesheet" href="workbench-theme.css">
+<script src="assets/vendor/supabase-js-2.120.0.js"></script>
+<script src="assets/workbench/cloud-config.js"></script>
+<script src="assets/workbench/storage.js"></script>
+<script src="assets/workbench/diary-sync.js"></script>
+<script src="workbench-theme.js"></script>
+<style>
+:root{
+  --pink:#c9808f;
+  --pink-dark:#a96574;
+  --pink-soft:#f9e9ec;
+  --cream:#fffaf3;
+  --paper:#fffefb;
+  --ink:#443b3d;
+  --muted:#96898c;
+  --line:#eee5e3;
+  --blue:#8baabd;
+  --danger:#b75f66;
+  --shadow:0 24px 70px rgba(96,68,72,.13);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-width:320px;min-height:100vh;background:#f7f2ef;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:wait;opacity:.6}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(201,128,143,.24);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.lock-screen{min-height:100vh;display:grid;place-items:center;padding:42px 24px;background:radial-gradient(circle at 15% 15%,rgba(255,255,255,.9),transparent 30%),radial-gradient(circle at 85% 85%,rgba(238,208,213,.5),transparent 34%),#f7efed}
+.lock-shell{width:min(940px,100%);min-height:600px;display:grid;grid-template-columns:430px 1fr;overflow:hidden;border:1px solid rgba(255,255,255,.85);border-radius:28px;background:rgba(255,255,255,.74);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.book-cover{position:relative;align-self:center;display:flex;flex-direction:column;aspect-ratio:4/5;margin:22px 0 22px 22px;overflow:hidden;border-radius:18px 10px 10px 18px;background:#f4dfe4;box-shadow:8px 10px 0 #e5c9cf,13px 16px 24px rgba(100,67,73,.18)}
+.book-cover::before{position:absolute;z-index:2;top:0;bottom:0;left:13px;width:2px;background:rgba(152,101,111,.15);box-shadow:4px 0 8px rgba(96,59,67,.1);content:""}
+.cover-photo{flex:1;min-height:0;overflow:hidden;border-bottom:1px solid rgba(169,101,116,.12)}
+.cover-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.cover-copy{position:relative;padding:24px 28px 26px;background:linear-gradient(135deg,#fff9f6,#fbeff0);text-align:center}
+.cover-copy::after{position:absolute;right:22px;top:20px;width:26px;height:26px;border:1px solid rgba(201,128,143,.28);border-radius:50%;content:""}
+.cover-kicker{display:block;margin-bottom:9px;color:var(--pink);font-size:10px;font-weight:700;letter-spacing:.24em}
+.cover-copy h1{margin:0;font-family:"Avenir Next","Helvetica Neue","PingFang SC",sans-serif;font-size:30px;font-weight:600;letter-spacing:-.035em}
+.cover-copy p{margin:10px 0 0;color:var(--muted);font-size:12px;letter-spacing:.08em}
+.unlock-panel{display:flex;flex-direction:column;justify-content:center;padding:56px 58px}
+.unlock-mark{display:grid;place-items:center;width:50px;height:50px;margin-bottom:26px;border-radius:16px;background:var(--pink-soft);color:var(--pink-dark);transform:rotate(-3deg)}
+.unlock-mark svg{width:24px;height:24px}
+.unlock-eyebrow{margin:0 0 8px;color:var(--pink);font-size:11px;font-weight:700;letter-spacing:.18em}
+.unlock-panel h2{margin:0;font-family:"Avenir Next","Helvetica Neue","PingFang SC",sans-serif;font-size:30px;font-weight:600;letter-spacing:.02em}
+.unlock-description{min-height:44px;margin:12px 0 28px;color:var(--muted);font-size:13px;line-height:1.75}
+.password-field{margin-bottom:16px}
+.password-field label{display:block;margin:0 0 8px;font-size:12px;font-weight:600}
+.password-input{position:relative}
+.password-input input{width:100%;height:48px;padding:0 50px 0 15px;border:1px solid #e7dddc;border-radius:12px;background:rgba(255,255,255,.8);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+.password-input input:focus{border-color:#d4a1ab;box-shadow:0 0 0 4px rgba(201,128,143,.08)}
+.password-toggle{position:absolute;right:6px;top:6px;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:var(--muted)}
+.password-toggle:hover{background:var(--pink-soft);color:var(--pink-dark)}
+.password-toggle svg{width:18px;height:18px}
+.form-error{min-height:20px;margin:0 0 8px;color:var(--danger);font-size:12px;line-height:1.6}
+.primary-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 20px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-size:14px;font-weight:600;box-shadow:0 7px 18px rgba(201,128,143,.2);transition:background .2s,transform .2s}
+.primary-button:hover{background:var(--pink-dark)}
+.primary-button:active{transform:translateY(1px)}
+.text-button{padding:4px;border:0;background:transparent;color:var(--muted);font-size:12px}
+.text-button:hover{color:var(--pink-dark)}
+.forgot-button{align-self:center;margin-top:16px}
+.local-note{display:flex;align-items:flex-start;gap:8px;margin:26px 0 0;padding-top:20px;border-top:1px solid var(--line);color:#aaa0a2;font-size:11px;line-height:1.7}
+.local-note svg{flex:0 0 auto;width:15px;height:15px;margin-top:1px}
+.diary-app{min-height:100vh;background:radial-gradient(circle at 95% 0,rgba(244,218,222,.45),transparent 30rem),#f7f4f1}
+.app-topbar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1400px;margin:0 auto;padding:0 32px;border-bottom:1px solid rgba(226,216,212,.75)}
+.app-brand{display:flex;align-items:center;gap:12px}
+.app-brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--pink-soft);color:var(--pink-dark)}
+.app-brand-mark svg{width:20px;height:20px}
+.app-brand strong{display:block;font-family:"Avenir Next","Helvetica Neue","PingFang SC",sans-serif;font-size:17px;letter-spacing:.04em}
+.app-brand small{display:block;margin-top:3px;color:var(--muted);font-size:10px;letter-spacing:.12em}
+.top-actions{display:flex;align-items:center;gap:9px}
+.soft-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #e6ddda;border-radius:10px;background:rgba(255,255,255,.72);color:#73676a;font-size:12px;font-weight:500}
+.soft-button:hover{border-color:#d8c4c5;background:#fff;color:var(--pink-dark)}
+.soft-button svg{width:16px;height:16px}
+.workspace{width:min(1320px,calc(100% - 48px));display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;margin:0 auto;padding:28px 0 36px}
+.history-panel{position:sticky;top:24px;align-self:start;overflow:hidden;border:1px solid #eae1de;border-radius:20px;background:rgba(255,255,255,.72);box-shadow:0 8px 25px rgba(75,58,58,.035)}
+.history-head{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 15px}
+.history-head h2{margin:0;font-size:15px}
+.history-count{display:grid;place-items:center;min-width:25px;height:24px;padding:0 7px;border-radius:99px;background:var(--pink-soft);color:var(--pink-dark);font-size:11px}
+.today-button{display:flex;align-items:center;justify-content:center;gap:7px;width:calc(100% - 32px);margin:0 16px 16px;padding:10px;border:1px dashed #dcbec3;border-radius:11px;background:#fff8f8;color:var(--pink-dark);font-size:12px;font-weight:600}
+.today-button:hover{background:var(--pink-soft)}
+.today-button svg{width:15px;height:15px}
+.history-list{max-height:calc(100vh - 240px);min-height:180px;overflow-y:auto;padding:0 10px 12px}
+.history-empty{padding:34px 16px;color:var(--muted);font-size:12px;line-height:1.8;text-align:center}
+.history-item{display:block;width:100%;padding:13px 12px;border:0;border-radius:12px;background:transparent;color:inherit;text-align:left;transition:background .15s}
+.history-item:hover{background:#faf3f3}
+.history-item.active{background:var(--pink-soft)}
+.history-item-top{display:flex;align-items:center;gap:9px}
+.mood-face{display:inline-grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border-radius:10px;background:var(--mood-soft,#f3efed);color:var(--mood-color,#a29899)}
+.mood-face svg{display:block;width:25px;height:25px}
+.history-date{flex:1;font-size:12px;font-weight:600}
+.history-title{display:-webkit-box;overflow:hidden;margin:9px 0 0 39px;color:#877b7e;font-size:11px;line-height:1.6;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.paper{position:relative;min-height:720px;overflow:hidden;border:1px solid #eae2dd;border-radius:4px 20px 20px 4px;background:var(--paper);box-shadow:0 12px 35px rgba(75,58,58,.055)}
+.paper::before{position:absolute;top:0;bottom:0;left:56px;width:1px;background:#f2dfe1;content:"";pointer-events:none}
+.paper-inner{padding:40px 48px 32px 84px;background:repeating-linear-gradient(transparent 0,transparent 35px,rgba(151,170,179,.075) 36px)}
+.paper-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.date-eyebrow{margin:0 0 8px;color:var(--pink);font-size:10px;font-weight:700;letter-spacing:.2em}
+.paper-head h2{margin:0;font-family:"Avenir Next","Helvetica Neue","PingFang SC",sans-serif;font-size:27px;font-weight:600}
+.date-picker{width:140px;margin-top:5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#796e70;font-size:12px}
+.diary-title{display:block;width:100%;margin:28px 0 18px;padding:0 0 14px;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--ink);font-family:"Avenir Next","Helvetica Neue","PingFang SC",sans-serif;font-size:22px;font-weight:600;outline:none}
+.diary-title:focus{border-bottom-color:#e5c6cb}
+.diary-title::placeholder{color:#c5babc;font-weight:400}
+.mood-section{margin-bottom:23px}
+.section-label{display:block;margin-bottom:11px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em}
+.mood-list{display:flex;flex-wrap:wrap;gap:8px}
+.mood-button{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 7px;border:1px solid transparent;border-radius:12px;background:#f8f5f2;color:#8c8082;font-size:11px;transition:border-color .15s,background .15s,transform .15s}
+.mood-button:hover{transform:translateY(-1px);background:#f5efec}
+.mood-button.active{border-color:var(--mood-color);background:var(--mood-soft);color:var(--ink)}
+.mood-button .mood-face{width:27px;height:27px;background:transparent}
+.mood-button .mood-face svg{width:23px;height:23px}
+.diary-body{display:block;width:100%;min-height:270px;resize:vertical;padding:0;border:0;background:transparent;color:#584d50;font-family:"Avenir Next","Helvetica Neue","PingFang SC",sans-serif;font-size:16px;line-height:2.25;outline:none;overflow-wrap:anywhere}
+.diary-body::placeholder{color:#b9afb1}
+.media-section{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.media-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.media-heading .section-label{margin:0}
+.upload-button{position:relative;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #e4d8d6;border-radius:10px;background:#fff;color:var(--pink-dark);font-size:11px;font-weight:600;cursor:pointer}
+.upload-button:hover{background:var(--pink-soft)}
+.upload-button svg{width:15px;height:15px}
+.upload-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.media-hint{margin:0 0 14px;color:#aaa0a2;font-size:10px;line-height:1.6}
+.media-empty{padding:24px;border:1px dashed #e7deda;border-radius:13px;color:#b0a5a6;font-size:11px;text-align:center}
+.media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.media-card{overflow:hidden;border:1px solid #e9e0dc;border-radius:14px;background:#fff}
+.media-preview{display:grid;place-items:center;min-height:150px;max-height:330px;overflow:hidden;background:#f5f1ee;color:var(--muted);font-size:11px}
+.media-preview img,.media-preview video{display:block;width:100%;max-height:330px;object-fit:contain;background:#eee8e5}
+.media-preview audio{width:90%;margin:38px 0}
+.media-info{display:flex;align-items:center;gap:8px;padding:10px 11px}
+.media-name{flex:1;min-width:0;overflow:hidden;color:#817577;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.media-remove{flex:0 0 auto;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:#b3979b;font-size:10px}
+.media-remove:hover{background:#fff0f0;color:var(--danger)}
+.paper-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.save-area{display:flex;align-items:center;gap:14px}
+.save-button{width:auto;min-width:120px;min-height:43px;box-shadow:none}
+.save-state{color:var(--muted);font-size:10px}
+.danger-button{padding:9px 4px;border:0;background:transparent;color:#b28e92;font-size:11px}
+.danger-button:hover{color:var(--danger);text-decoration:underline}
+.privacy-footnote{margin:18px 0 0;color:#b0a7a5;font-size:10px;text-align:center;letter-spacing:.04em}
+.history-scrim{position:fixed;inset:0;z-index:19;border:0;background:rgba(55,43,46,.28);backdrop-filter:blur(2px)}
+.dialog{width:min(410px,calc(100% - 32px));padding:0;border:1px solid #eadfdd;border-radius:19px;background:#fff;color:var(--ink);box-shadow:0 25px 80px rgba(55,40,43,.24)}
+.dialog::backdrop{background:rgba(62,47,50,.35);backdrop-filter:blur(3px)}
+.dialog-content{padding:26px}
+.dialog h2{margin:0 0 10px;font-size:18px}
+.dialog p{margin:0;color:var(--muted);font-size:12px;line-height:1.8;white-space:pre-line}
+.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:24px}
+.dialog-actions button{min-width:80px;padding:10px 15px;border:0;border-radius:10px;font-size:12px;font-weight:600}
+.dialog-cancel{background:#f4f1ef;color:#756a6c}
+.dialog-confirm{background:var(--pink);color:#fff}
+.dialog-confirm.danger{background:var(--danger)}
+.toast{position:fixed;left:50%;bottom:28px;z-index:100;max-width:calc(100% - 36px);padding:11px 18px;border-radius:11px;background:rgba(62,50,53,.94);color:#fff;font-size:12px;line-height:1.5;text-align:center;opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .2s,transform .2s;box-shadow:0 10px 30px rgba(50,35,38,.18)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){
+  .lock-shell{grid-template-columns:390px 1fr}
+  .unlock-panel{padding:46px 38px}
+  .workspace{grid-template-columns:250px minmax(0,1fr);gap:18px}
+  .paper-inner{padding:34px 30px 28px 70px}
+}
+@media(min-width:721px) and (max-height:800px){
+  .lock-screen{padding:20px 24px}
+  .lock-shell{min-height:600px}
+  .cover-photo{min-height:0}
+  .unlock-panel{padding:24px 44px}
+  .unlock-mark{display:none}
+  .unlock-description{margin:8px 0 18px;min-height:40px}
+  .password-field{margin-bottom:12px}
+  .local-note{margin-top:16px;padding-top:14px}
+}
+@media(max-width:720px){
+  .lock-screen{padding:22px 16px}
+  .lock-shell{display:block;min-height:0;border-radius:23px}
+  .book-cover{height:auto;aspect-ratio:4/3;margin:14px 14px 0;border-radius:15px 15px 9px 9px;box-shadow:5px 6px 0 #e5c9cf}
+  .cover-photo{height:100%;min-height:0;border:0}
+  .cover-photo img{object-position:center 58%}
+  .cover-copy{position:absolute;inset:auto 0 0;padding:42px 22px 20px;background:linear-gradient(transparent,rgba(255,246,245,.96) 45%);text-align:left}
+  .cover-copy h1{font-size:23px}
+  .cover-copy p{margin-top:6px}
+  .cover-kicker{margin-bottom:6px}
+  .unlock-panel{padding:32px 28px 28px}
+  .unlock-mark{display:none}
+  .unlock-panel h2{font-size:25px}
+  .unlock-description{min-height:0;margin-bottom:22px}
+  .app-topbar{height:68px;padding:0 16px}
+  .app-brand small{display:none}
+  .app-brand strong{font-size:15px}
+  .workspace{display:block;width:calc(100% - 24px);padding:16px 0 24px}
+  .history-panel{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(320px,86vw);overflow-y:auto;border-radius:0 20px 20px 0;transform:translateX(-105%);transition:transform .22s}
+  .history-panel.is-open{transform:translateX(0)}
+  .history-list{max-height:calc(100vh - 190px)}
+  .paper{min-height:calc(100vh - 110px);border-radius:15px}
+  .paper::before{left:25px}
+  .paper-inner{padding:28px 22px 25px 43px}
+  .paper-head h2{font-size:22px}
+  .date-picker{width:126px;font-size:11px}
+  .media-grid{grid-template-columns:1fr}
+  .save-area{gap:9px}
+  .save-state{max-width:100px}
+}
+@media(max-width:420px){
+  .app-brand-mark{display:none}
+  .soft-button{padding:8px 10px}
+  .soft-button span{display:none}
+  .paper-inner{padding-right:17px;padding-left:37px}
+  .paper-head{display:block}
+  .date-picker{margin-top:15px}
+  .paper-footer{align-items:flex-end}
+  .save-area{flex-direction:column;align-items:flex-start}
+  .save-button{width:130px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body class="diary-page">
+<div class="lock-screen" id="lockView">
+  <main class="lock-shell">
+    <section class="book-cover" aria-label="Chiikawa 日记本封皮">
+      <div class="cover-photo"><img src="assets/chiikawa-cover.jpg" alt="Chiikawa 和朋友们在粉色房间里看雪"></div>
+      <div class="cover-copy">
+        <span class="cover-kicker">MELLOW MOMENTS, KEPT CLOSE</span>
+        <h1>Mellow Diary</h1>
+        <p>把日子过成喜欢的样子</p>
+      </div>
+    </section>
+    <section class="unlock-panel">
+      <div class="unlock-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+      </div>
+      <p class="unlock-eyebrow">A PRIVATE PLACE FOR YOU</p>
+      <h2 id="lockTitle">打开日记本</h2>
+      <p class="unlock-description" id="lockDescription">输入密码，回到只属于你的小天地。</p>
+      <form id="passwordForm" novalidate>
+        <div class="password-field">
+          <label for="passwordInput" id="passwordLabel">密码</label>
+          <div class="password-input">
+            <input id="passwordInput" type="password" autocomplete="current-password" maxlength="128" required>
+            <button class="password-toggle" id="passwordToggle" type="button" aria-label="显示密码">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="password-field" id="confirmField" hidden>
+          <label for="confirmInput">再输入一次密码</label>
+          <div class="password-input">
+            <input id="confirmInput" type="password" autocomplete="new-password" maxlength="128">
+          </div>
+        </div>
+        <p class="form-error" id="lockError" role="alert" aria-live="polite"></p>
+        <button class="primary-button" id="passwordSubmit" type="submit" disabled>解锁日记</button>
+        <button class="text-button forgot-button" id="forgotButton" type="button" hidden>忘记密码</button>
+      </form>
+      <p class="local-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 7.8 7.5 9.5 4.5-1.7 7.5-5 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>日记与媒体始终加密保存，登录云端后也只上传密文。请务必记住密码，忘记后无法恢复内容。</span>
+      </p>
+    </section>
+  </main>
+</div>
+
+<div class="diary-app" id="appView" hidden>
+  <header class="app-topbar">
+    <div class="app-brand">
+      <div class="app-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V3Z"/><path d="M8 3v18M11 8h5M11 12h5"/></svg>
+      </div>
+      <div><strong>Mellow Diary</strong><small>MELLOW MOMENTS, KEPT CLOSE</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="soft-button" id="historyToggle" type="button" aria-label="打开日记列表">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg><span>日记列表</span>
+      </button>
+      <button class="soft-button" id="lockButton" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>锁定日记</span>
+      </button>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside class="history-panel" id="historyPanel" aria-label="历史日记">
+      <div class="history-head"><h2>往日碎片</h2><span class="history-count" id="historyCount">0</span></div>
+      <button class="today-button" id="todayButton" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>写今天的日记
+      </button>
+      <div class="history-list" id="historyList"></div>
+    </aside>
+    <main class="paper" id="paper">
+      <div class="paper-inner">
+        <div class="paper-head">
+          <div><p class="date-eyebrow">A PAGE OF MY LIFE</p><h2 id="entryDateLabel"></h2></div>
+          <div>
+            <label class="sr-only" for="entryDate">选择日记日期</label>
+            <input class="date-picker" id="entryDate" type="date">
+          </div>
+        </div>
+        <label class="sr-only" for="titleInput">日记标题</label>
+        <input class="diary-title" id="titleInput" type="text" maxlength="80" placeholder="给今天起一个标题……">
+        <section class="mood-section" aria-labelledby="moodLabel">
+          <span class="section-label" id="moodLabel">今天的心情</span>
+          <div class="mood-list" id="moodList" role="group" aria-label="选择今天的心情"></div>
+        </section>
+        <label class="sr-only" for="bodyInput">日记正文</label>
+        <textarea class="diary-body" id="bodyInput" placeholder="今天发生了什么？把那些不想忘记的小事写在这里……"></textarea>
+        <section class="media-section" aria-labelledby="mediaLabel">
+          <div class="media-heading">
+            <span class="section-label" id="mediaLabel">今天的影像</span>
+            <button class="upload-button" id="uploadButton" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>添加媒体
+            </button>
+            <input id="mediaInput" type="file" accept="image/*,video/*,audio/*" multiple hidden>
+          </div>
+          <p class="media-hint">支持图片、视频和音频，可一次选择多个文件；为适配云端免费额度，单个文件不超过 49MB。</p>
+          <div id="mediaContainer"></div>
+        </section>
+        <footer class="paper-footer">
+          <button class="danger-button" id="deleteEntryButton" type="button" hidden>删除这篇日记</button>
+          <div class="save-area">
+            <span class="save-state" id="saveState" aria-live="polite">还没有未保存的修改</span>
+            <button class="primary-button save-button" id="saveButton" type="button">保存日记</button>
+          </div>
+        </footer>
+        <p class="privacy-footnote">内容已加密，云端也只保存密文</p>
+      </div>
+    </main>
+  </div>
+</div>
+<button class="history-scrim" id="historyScrim" type="button" aria-label="关闭日记列表" hidden></button>
+<dialog class="dialog" id="confirmDialog">
+  <div class="dialog-content">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <div class="dialog-actions">
+      <button class="dialog-cancel" id="confirmCancel" type="button">取消</button>
+      <button class="dialog-confirm" id="confirmAccept" type="button">确定</button>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const DB_NAME = 'chiikawa-secret-diary-v1';
+  const ENTRY_STORE = 'entries';
+  const MEDIA_STORE = 'media';
+  const AUTH_KEY = 'chiikawa-diary-auth-v1';
+  const KEY_CHECK = 'chiikawa-diary:key-check:v1';
+  const ITERATIONS = 250000;
+  const MAX_FILE_SIZE = 49 * 1024 * 1024;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const MOODS = {
+    happy: { label: '开心', color: '#dca34f', soft: '#fff5dc', face: '<path d="M8 10h.01M16 10h.01M8 14c1.8 2.4 6.2 2.4 8 0"/>' },
+    calm: { label: '平静', color: '#82a99b', soft: '#edf6f0', face: '<path d="M8 10h.01M16 10h.01M9 15h6"/>' },
+    hopeful: { label: '期待', color: '#9b91c2', soft: '#f2effa', face: '<path d="m8 9 1 1-1 1M16 9l-1 1 1 1M9 14c1.5 1.8 4.5 1.8 6 0"/>' },
+    tired: { label: '疲惫', color: '#8c9dab', soft: '#eef3f6', face: '<path d="M7 10h2M15 10h2M9 16c1.5-1 4.5-1 6 0"/>' },
+    sad: { label: '难过', color: '#82a5c1', soft: '#edf4fa', face: '<path d="M8 10h.01M16 10h.01M9 16c1.5-1.8 4.5-1.8 6 0M16 12c1 1.5 1 2.5 0 3-1-.5-1-1.5 0-3Z"/>' },
+    angry: { label: '生气', color: '#ce8585', soft: '#fff0ef', face: '<path d="m7 8 2 1M17 8l-2 1M9 16c1.5-1.5 4.5-1.5 6 0"/>' }
+  };
+  const $ = id => document.getElementById(id);
+  const lockView = $('lockView');
+  const appView = $('appView');
+  const passwordForm = $('passwordForm');
+  const passwordInput = $('passwordInput');
+  const confirmInput = $('confirmInput');
+  const passwordSubmit = $('passwordSubmit');
+  const lockError = $('lockError');
+  const entryDate = $('entryDate');
+  const titleInput = $('titleInput');
+  const bodyInput = $('bodyInput');
+  const mediaInput = $('mediaInput');
+  const saveButton = $('saveButton');
+  const deleteEntryButton = $('deleteEntryButton');
+  const confirmDialog = $('confirmDialog');
+  let db = null;
+  let auth = null;
+  let cryptoKey = null;
+  let entries = new Map();
+  let currentDate = localDate(new Date());
+  let selectedMood = '';
+  let currentMedia = [];
+  let draftDirty = false;
+  let draftRevision = 0;
+  let isSaving = false;
+  let previewGeneration = 0;
+  let confirmAction = null;
+  let toastTimer = null;
+  let cloudAuthBlocked = false;
+  const syncStates = new Map();
+  const pendingCloudEntries = new Map();
+
+  function localDate(date) {
+    const pad = value => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+
+  function formatDate(date, short = false) {
+    const value = new Date(`${date}T00:00:00`);
+    return new Intl.DateTimeFormat('zh-CN', short
+      ? { month: 'long', day: 'numeric', weekday: 'short' }
+      : { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }
+    ).format(value);
+  }
+
+  function bytesToBase64(bytes) {
+    const data = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes;
+    let binary = '';
+    for (let index = 0; index < data.length; index += 1) binary += String.fromCharCode(data[index]);
+    return btoa(binary);
+  }
+
+  function base64ToBytes(value) {
+    const binary = atob(value);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return bytes;
+  }
+
+  function randomBytes(length) {
+    return crypto.getRandomValues(new Uint8Array(length));
+  }
+
+  function requestResult(request) {
+    return new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  function transactionResult(transaction) {
+    return new Promise((resolve, reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error || new Error('事务已取消'));
+    });
+  }
+
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        database.createObjectStore(ENTRY_STORE, { keyPath: 'date' });
+        const mediaStore = database.createObjectStore(MEDIA_STORE, { keyPath: 'id' });
+        mediaStore.createIndex('entryDate', 'entryDate', { unique: false });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('数据库被其他页面占用'));
+    });
+  }
+
+  function readAuth() {
+    const value = localStorage.getItem(AUTH_KEY);
+    return value ? JSON.parse(value) : null;
+  }
+
+  async function deriveKey(password, salt) {
+    const material = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: base64ToBytes(salt), iterations: ITERATIONS, hash: 'SHA-256' },
+      material,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptText(text, key = cryptoKey) {
+    const iv = randomBytes(12);
+    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoder.encode(text));
+    return { iv: bytesToBase64(iv), data: bytesToBase64(data) };
+  }
+
+  async function decryptText(record, key = cryptoKey) {
+    const data = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: base64ToBytes(record.iv) },
+      key,
+      base64ToBytes(record.data)
+    );
+    return decoder.decode(data);
+  }
+
+  async function encryptMedia(file) {
+    const iv = randomBytes(12);
+    const plain = await file.arrayBuffer();
+    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, plain);
+    return { iv: bytesToBase64(iv), data };
+  }
+
+  async function decryptMedia(record) {
+    return crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: base64ToBytes(record.iv) },
+      cryptoKey,
+      record.data
+    );
+  }
+
+  function showLockError(message = '') {
+    lockError.textContent = message;
+  }
+
+  function updateLockUI() {
+    const isSetup = !auth;
+    $('lockTitle').textContent = isSetup ? '为日记本上锁' : '打开日记本';
+    $('lockDescription').textContent = isSetup
+      ? '第一次使用，请设置一个至少 4 位的密码。它会用于加密你的每一篇日记。'
+      : '输入密码，回到只属于你的小天地。';
+    $('passwordLabel').textContent = isSetup ? '设置密码' : '密码';
+    passwordInput.autocomplete = isSetup ? 'new-password' : 'current-password';
+    $('confirmField').hidden = !isSetup;
+    confirmInput.required = isSetup;
+    passwordSubmit.textContent = isSetup ? '设置密码并开始记录' : '解锁日记';
+    $('forgotButton').hidden = isSetup;
+    passwordInput.value = '';
+    confirmInput.value = '';
+    passwordInput.type = 'password';
+    confirmInput.type = 'password';
+    $('passwordToggle').setAttribute('aria-label', '显示密码');
+    showLockError();
+  }
+
+  function toast(message) {
+    const element = $('toast');
+    clearTimeout(toastTimer);
+    element.textContent = message;
+    element.classList.add('show');
+    toastTimer = setTimeout(() => element.classList.remove('show'), 2800);
+  }
+
+  function askConfirmation({ title, text, accept = '确定', danger = false, onAccept }) {
+    $('confirmTitle').textContent = title;
+    $('confirmText').textContent = text;
+    $('confirmAccept').textContent = accept;
+    $('confirmAccept').classList.toggle('danger', danger);
+    confirmAction = onAccept;
+    confirmDialog.showModal();
+  }
+
+  function createMoodFace(mood) {
+    const config = MOODS[mood] || { color: '#a99c9e', soft: '#f4f0ee', face: '<path d="M8 10h.01M16 10h.01M9 15h6"/>' };
+    const span = document.createElement('span');
+    span.className = 'mood-face';
+    span.style.setProperty('--mood-color', config.color);
+    span.style.setProperty('--mood-soft', config.soft);
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--mood-soft)"/>${config.face}</svg>`;
+    return span;
+  }
+
+  function buildMoodButtons() {
+    const container = $('moodList');
+    Object.entries(MOODS).forEach(([key, config]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mood-button';
+      button.dataset.mood = key;
+      button.style.setProperty('--mood-color', config.color);
+      button.style.setProperty('--mood-soft', config.soft);
+      button.setAttribute('aria-pressed', 'false');
+      button.append(createMoodFace(key), document.createTextNode(config.label));
+      button.addEventListener('click', () => {
+        selectedMood = selectedMood === key ? '' : key;
+        renderMoods();
+        markDirty();
+      });
+      container.append(button);
+    });
+  }
+
+  function renderMoods() {
+    document.querySelectorAll('.mood-button').forEach(button => {
+      const active = button.dataset.mood === selectedMood;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function renderHistory() {
+    const list = $('historyList');
+    list.replaceChildren();
+    $('historyCount').textContent = String(entries.size);
+    if (!entries.size) {
+      const empty = document.createElement('p');
+      empty.className = 'history-empty';
+      empty.textContent = '还没有留下日记。\n今天，就是很好的开始。';
+      empty.style.whiteSpace = 'pre-line';
+      list.append(empty);
+      return;
+    }
+    [...entries.values()].sort((a, b) => b.date.localeCompare(a.date)).forEach(entry => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `history-item${entry.date === currentDate ? ' active' : ''}`;
+      button.setAttribute('aria-label', `打开 ${formatDate(entry.date)} 的日记`);
+      const top = document.createElement('span');
+      top.className = 'history-item-top';
+      const date = document.createElement('span');
+      date.className = 'history-date';
+      date.textContent = formatDate(entry.date, true);
+      top.append(createMoodFace(entry.mood), date);
+      const title = document.createElement('span');
+      title.className = 'history-title';
+      title.textContent = entry.title || entry.body || (entry.media.length ? '这一页藏着珍贵的影像' : '这一天，只留下了一种心情');
+      button.append(top, title);
+      button.addEventListener('click', () => selectDate(entry.date));
+      list.append(button);
+    });
+  }
+
+  function updateSaveState() {
+    const syncState = syncStates.get(currentDate);
+    const syncLabels = {
+      saving: '正在加密并同步……',
+      offline: '已保存在本机，等待联网同步',
+      saved: '这一页已同步到云端',
+      conflict: '本机与云端都有修改，请处理同步冲突',
+    };
+    $('saveState').textContent = isSaving ? '正在加密保存……' : draftDirty ? '有未保存的修改' : syncLabels[syncState] || (entries.has(currentDate) ? '这一页已保存' : '还没有未保存的修改');
+    deleteEntryButton.hidden = !entries.has(currentDate) && !draftDirty;
+  }
+
+  function markDirty() {
+    draftDirty = true;
+    draftRevision += 1;
+    updateSaveState();
+  }
+
+  function closeHistory() {
+    $('historyPanel').classList.remove('is-open');
+    $('historyScrim').hidden = true;
+  }
+
+  function clearPreviews() {
+    previewGeneration += 1;
+    currentMedia.forEach(item => {
+      if (item.url) URL.revokeObjectURL(item.url);
+    });
+    currentMedia = [];
+  }
+
+  function mediaMetadata(item) {
+    return { id: item.id, name: item.name, type: item.type, size: item.size };
+  }
+
+  function buildMediaElement(item) {
+    if (!item.url) {
+      const loading = document.createElement('span');
+      loading.textContent = item.error || '正在解密预览……';
+      return loading;
+    }
+    let element;
+    if (item.type.startsWith('image/')) {
+      element = document.createElement('img');
+      element.alt = item.name;
+    } else if (item.type.startsWith('video/')) {
+      element = document.createElement('video');
+      element.controls = true;
+      element.playsInline = true;
+      element.preload = 'metadata';
+    } else {
+      element = document.createElement('audio');
+      element.controls = true;
+      element.preload = 'metadata';
+    }
+    element.src = item.url;
+    return element;
+  }
+
+  function setMediaPreview(item) {
+    const card = [...$('mediaContainer').querySelectorAll('.media-card')].find(node => node.dataset.id === item.id);
+    if (!card) return;
+    const preview = card.querySelector('.media-preview');
+    preview.replaceChildren(buildMediaElement(item));
+  }
+
+  function renderMedia() {
+    const container = $('mediaContainer');
+    container.replaceChildren();
+    if (!currentMedia.length) {
+      const empty = document.createElement('div');
+      empty.className = 'media-empty';
+      empty.textContent = '这一页还没有图片或影像';
+      container.append(empty);
+      return;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'media-grid';
+    currentMedia.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'media-card';
+      card.dataset.id = item.id;
+      const preview = document.createElement('div');
+      preview.className = 'media-preview';
+      preview.append(buildMediaElement(item));
+      const info = document.createElement('div');
+      info.className = 'media-info';
+      const name = document.createElement('span');
+      name.className = 'media-name';
+      name.title = item.name;
+      name.textContent = item.name;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'media-remove';
+      remove.textContent = '移除';
+      remove.setAttribute('aria-label', `移除 ${item.name}`);
+      remove.addEventListener('click', () => {
+        if (item.url) URL.revokeObjectURL(item.url);
+        currentMedia = currentMedia.filter(media => media.id !== item.id);
+        renderMedia();
+        markDirty();
+      });
+      info.append(name, remove);
+      card.append(preview, info);
+      grid.append(card);
+    });
+    container.append(grid);
+  }
+
+  async function hydrateMedia(item, generation) {
+    try {
+      let record = await requestResult(db.transaction(MEDIA_STORE).objectStore(MEDIA_STORE).get(item.id));
+      if (!record && DiarySync.available()) {
+        record = await DiarySync.downloadMedia(item.id);
+        if (record) {
+          const transaction = db.transaction(MEDIA_STORE, 'readwrite');
+          transaction.objectStore(MEDIA_STORE).put(record);
+          await transactionResult(transaction);
+        }
+      }
+      if (!record) throw new Error('媒体文件不存在');
+      const data = await decryptMedia(record);
+      if (generation !== previewGeneration || !currentMedia.some(media => media.id === item.id)) return;
+      item.url = URL.createObjectURL(new Blob([data], { type: item.type }));
+      setMediaPreview(item);
+    } catch (error) {
+      if (generation !== previewGeneration) return;
+      item.error = '预览读取失败，请重新打开这篇日记';
+      setMediaPreview(item);
+    }
+  }
+
+  async function selectDate(date, force = false) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    if (date === currentDate && !force) {
+      closeHistory();
+      return;
+    }
+    if (draftDirty && !force) {
+      askConfirmation({
+        title: '这一页还没有保存',
+        text: '切换日期会放弃刚才的修改。确定要继续吗？',
+        accept: '放弃并切换',
+        danger: true,
+        onAccept: () => selectDate(date, true)
+      });
+      return;
+    }
+    clearPreviews();
+    currentDate = date;
+    entryDate.value = date;
+    $('entryDateLabel').textContent = formatDate(date);
+    const entry = entries.get(date);
+    titleInput.value = entry ? entry.title : '';
+    bodyInput.value = entry ? entry.body : '';
+    selectedMood = entry ? entry.mood : '';
+    currentMedia = entry ? entry.media.map(item => ({ ...item, persisted: true })) : [];
+    draftDirty = false;
+    draftRevision += 1;
+    renderMoods();
+    renderMedia();
+    renderHistory();
+    updateSaveState();
+    closeHistory();
+    const generation = previewGeneration;
+    currentMedia.filter(item => item.persisted).forEach(item => hydrateMedia(item, generation));
+  }
+
+  async function loadEntries() {
+    const records = await requestResult(db.transaction(ENTRY_STORE).objectStore(ENTRY_STORE).getAll());
+    const loaded = await Promise.all(records.map(async record => {
+      const entry = JSON.parse(await decryptText(record));
+      entry.media = Array.isArray(entry.media) ? entry.media : [];
+      return entry;
+    }));
+    entries = new Map(loaded.map(entry => [entry.date, entry]));
+  }
+
+  function cloudReady() {
+    return DiarySync.available() && !cloudAuthBlocked;
+  }
+
+  function sameDiaryAuth(left, right) {
+    return Boolean(left && right && ['version', 'salt', 'iv', 'data'].every(key => left[key] === right[key]));
+  }
+
+  async function exportLocalDiaryBackup() {
+    const encryptedEntries = await requestResult(db.transaction(ENTRY_STORE).objectStore(ENTRY_STORE).getAll());
+    const encryptedMedia = await requestResult(db.transaction(MEDIA_STORE).objectStore(MEDIA_STORE).getAll());
+    const media = encryptedMedia.map(record => ({ ...record, data: bytesToBase64(record.data) }));
+    const payload = { format: 'little-workbench-encrypted-diary-v1', exportedAt: new Date().toISOString(), auth, entries: encryptedEntries, media };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `diary-encrypted-backup-${localDate(new Date())}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function prepareCloudAuth() {
+    await DiarySync.ready;
+    if (!DiarySync.available()) return;
+    const cloudAuth = await DiarySync.getProfile();
+    if (!cloudAuth) return;
+    if (auth && !sameDiaryAuth(auth, cloudAuth)) {
+      const useCloud = window.confirm('此浏览器和云端使用不同的日记密码。确定使用云端日记吗？本机旧日记会先导出加密备份；取消则暂时保留本机模式。');
+      if (!useCloud) {
+        cloudAuthBlocked = true;
+        return;
+      }
+      await exportLocalDiaryBackup();
+      const transaction = db.transaction([ENTRY_STORE, MEDIA_STORE], 'readwrite');
+      transaction.objectStore(ENTRY_STORE).clear();
+      transaction.objectStore(MEDIA_STORE).clear();
+      await transactionResult(transaction);
+      entries = new Map();
+    }
+    auth = cloudAuth;
+    localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+  }
+
+  async function applyCloudEntry(record, force = false) {
+    if (!record) return;
+    const date = record.entry_date;
+    if (date === currentDate && draftDirty && !force) {
+      pendingCloudEntries.set(date, record);
+      toast('另一台设备更新了正在编辑的日记，本页草稿暂未覆盖');
+      return;
+    }
+    if (record.deleted) {
+      const mediaStore = db.transaction(MEDIA_STORE).objectStore(MEDIA_STORE);
+      const ids = await requestResult(mediaStore.index('entryDate').getAllKeys(date));
+      const transaction = db.transaction([ENTRY_STORE, MEDIA_STORE], 'readwrite');
+      transaction.objectStore(ENTRY_STORE).delete(date);
+      ids.forEach(id => transaction.objectStore(MEDIA_STORE).delete(id));
+      await transactionResult(transaction);
+      entries.delete(date);
+    } else {
+      const encrypted = { date, ...record.encrypted };
+      const transaction = db.transaction(ENTRY_STORE, 'readwrite');
+      transaction.objectStore(ENTRY_STORE).put(encrypted);
+      await transactionResult(transaction);
+      const entry = JSON.parse(await decryptText(record.encrypted));
+      entry.media = Array.isArray(entry.media) ? entry.media : [];
+      entries.set(date, entry);
+    }
+    DiarySync.setRevision(date, record.revision);
+    pendingCloudEntries.delete(date);
+    renderHistory();
+    if (date === currentDate) await selectDate(date, true);
+  }
+
+  async function queueLocalRecord(record, baseRevision = 0) {
+    const mediaToWrite = await requestResult(db.transaction(MEDIA_STORE).objectStore(MEDIA_STORE).index('entryDate').getAll(record.date));
+    DiarySync.setRevision(record.date, baseRevision);
+    return DiarySync.queueEntry({
+      date: record.date,
+      encrypted: { iv: record.iv, data: record.data },
+      mediaToWrite,
+      removedIds: [],
+    });
+  }
+
+  async function synchronizeDiary() {
+    if (!cloudReady()) return;
+    await DiarySync.saveProfile(auth);
+    const cloudEntries = await DiarySync.listEntries();
+    const localRecords = await requestResult(db.transaction(ENTRY_STORE).objectStore(ENTRY_STORE).getAll());
+    const localMap = new Map(localRecords.map(record => [record.date, record]));
+    const conflicts = new Map();
+    for (const cloud of cloudEntries) {
+      const local = localMap.get(cloud.entry_date);
+      const differs = local && (!cloud.encrypted || local.iv !== cloud.encrypted.iv || local.data !== cloud.encrypted.data);
+      if (local && DiarySync.getRevision(cloud.entry_date) === 0 && differs) {
+        conflicts.set(cloud.entry_date, cloud);
+      } else {
+        await applyCloudEntry(cloud, true);
+      }
+    }
+    if (conflicts.size) {
+      const keepLocal = window.confirm(`本机和云端有 ${conflicts.size} 篇同日期日记不同。确定保留本机并覆盖云端吗？取消则使用云端版本。`);
+      for (const [date, cloud] of conflicts) {
+        if (keepLocal) await queueLocalRecord(localMap.get(date), cloud.revision);
+        else await applyCloudEntry(cloud, true);
+      }
+    }
+    const cloudDates = new Set(cloudEntries.map(record => record.entry_date));
+    const missing = localRecords.filter(record => !cloudDates.has(record.date));
+    if (missing.length && window.confirm(`有 ${missing.length} 篇本机日记尚未上传到云端，现在加密同步吗？`)) {
+      for (const record of missing) await queueLocalRecord(record);
+    }
+    await DiarySync.flush();
+  }
+
+  DiarySync.setRemoteHandler((record, force) => applyCloudEntry(record, force));
+  DiarySync.setStatusHandler(({ state, date }) => {
+    syncStates.set(date, state);
+    updateSaveState();
+    if (state === 'conflict') {
+      setTimeout(async () => {
+        const keepLocal = window.confirm(`「${date}」在本机和云端都有修改。确定保留本机并覆盖云端吗？取消则使用云端版本。`);
+        await DiarySync.resolveConflict(date, keepLocal ? 'local' : 'cloud');
+        await loadEntries();
+        renderHistory();
+        if (currentDate === date) await selectDate(date, true);
+      }, 0);
+    }
+  });
+
+  async function finishUnlock() {
+    await loadEntries();
+    lockView.hidden = true;
+    appView.hidden = false;
+    entryDate.max = localDate(new Date());
+    currentDate = '';
+    await selectDate(localDate(new Date()), true);
+    window.scrollTo(0, 0);
+    if (cloudReady()) {
+      try {
+        await synchronizeDiary();
+        await selectDate(localDate(new Date()), true);
+      } catch (error) {
+        toast('云端日记暂时不可用，当前仍可继续使用本机模式');
+      }
+    }
+  }
+
+  async function handlePasswordSubmit(event) {
+    event.preventDefault();
+    showLockError();
+    const password = passwordInput.value;
+    if (!auth && (password.length < 4 || password.length > 128)) {
+      showLockError('请设置 4 至 128 位的密码。');
+      return;
+    }
+    if (!auth && password !== confirmInput.value) {
+      showLockError('两次输入的密码不一致，请再检查一下。');
+      return;
+    }
+    if (auth && !password) {
+      showLockError('请输入密码。');
+      return;
+    }
+    passwordSubmit.disabled = true;
+    const originalLabel = passwordSubmit.textContent;
+    passwordSubmit.textContent = auth ? '正在解锁……' : '正在创建加密日记……';
+    let unlocked = false;
+    try {
+      if (!auth) {
+        const salt = bytesToBase64(randomBytes(16));
+        const key = await deriveKey(password, salt);
+        const verifier = await encryptText(KEY_CHECK, key);
+        auth = { version: 1, salt, ...verifier };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+        cryptoKey = key;
+      } else {
+        const key = await deriveKey(password, auth.salt);
+        const verifier = await decryptText(auth, key);
+        if (verifier !== KEY_CHECK) throw new Error('密码验证失败');
+        cryptoKey = key;
+      }
+      unlocked = true;
+      await finishUnlock();
+      passwordInput.value = '';
+      confirmInput.value = '';
+    } catch (error) {
+      cryptoKey = null;
+      showLockError(unlocked
+        ? '日记数据读取失败，请重新打开页面后再试。'
+        : auth ? '密码不正确，请再试一次。' : '无法创建日记，请检查浏览器存储权限。');
+    } finally {
+      passwordSubmit.textContent = originalLabel;
+      passwordSubmit.disabled = false;
+    }
+  }
+
+  async function saveEntry() {
+    if (isSaving || !cryptoKey) return;
+    if (!titleInput.value.trim() && !bodyInput.value.trim() && !selectedMood && !currentMedia.length) {
+      toast('先写下一点文字、心情或添加一份媒体吧');
+      return;
+    }
+    isSaving = true;
+    const revision = draftRevision;
+    const date = currentDate;
+    const existing = entries.get(date);
+    const now = new Date().toISOString();
+    const mediaSnapshot = [...currentMedia];
+    const snapshot = {
+      version: 1,
+      date,
+      title: titleInput.value.trim(),
+      body: bodyInput.value,
+      mood: selectedMood,
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now,
+      media: mediaSnapshot.map(mediaMetadata)
+    };
+    updateSaveState();
+    saveButton.disabled = true;
+    try {
+      const encryptedEntry = await encryptText(JSON.stringify(snapshot));
+      const mediaToWrite = [];
+      for (const item of mediaSnapshot) {
+        if (!item.persisted) {
+          const encrypted = await encryptMedia(item.file);
+          mediaToWrite.push({ id: item.id, entryDate: date, ...encrypted });
+        }
+      }
+      const retainedIds = new Set(snapshot.media.map(item => item.id));
+      const removedIds = existing ? existing.media.filter(item => !retainedIds.has(item.id)).map(item => item.id) : [];
+      const transaction = db.transaction([ENTRY_STORE, MEDIA_STORE], 'readwrite');
+      transaction.objectStore(ENTRY_STORE).put({ date, ...encryptedEntry });
+      mediaToWrite.forEach(record => transaction.objectStore(MEDIA_STORE).put(record));
+      removedIds.forEach(id => transaction.objectStore(MEDIA_STORE).delete(id));
+      await transactionResult(transaction);
+      entries.set(date, snapshot);
+      if (currentDate === date) {
+        mediaSnapshot.forEach(item => {
+          item.persisted = true;
+          delete item.file;
+        });
+        if (revision === draftRevision) draftDirty = false;
+      }
+      renderHistory();
+      updateSaveState();
+      pendingCloudEntries.delete(date);
+      if (cloudReady()) {
+        const synced = await DiarySync.queueEntry({ date, encrypted: encryptedEntry, mediaToWrite, removedIds });
+        toast(synced ? '这一页已加密同步到云端' : '这一页已加密保存，将在联网后同步');
+      } else {
+        toast('这一页已经好好收藏在本机');
+      }
+    } catch (error) {
+      const message = error && error.name === 'QuotaExceededError'
+        ? '浏览器存储空间不足，请移除较大的媒体后重试'
+        : '保存失败，请检查浏览器存储权限后重试';
+      toast(message);
+    } finally {
+      isSaving = false;
+      saveButton.disabled = false;
+      updateSaveState();
+    }
+  }
+
+  async function deleteEntry() {
+    const date = currentDate;
+    const existing = entries.get(date);
+    let ids = [];
+    try {
+      if (existing) {
+        const mediaStore = db.transaction(MEDIA_STORE).objectStore(MEDIA_STORE);
+        ids = await requestResult(mediaStore.index('entryDate').getAllKeys(date));
+        const transaction = db.transaction([ENTRY_STORE, MEDIA_STORE], 'readwrite');
+        transaction.objectStore(ENTRY_STORE).delete(date);
+        ids.forEach(id => transaction.objectStore(MEDIA_STORE).delete(id));
+        await transactionResult(transaction);
+        entries.delete(date);
+      }
+      clearPreviews();
+      titleInput.value = '';
+      bodyInput.value = '';
+      selectedMood = '';
+      draftDirty = false;
+      draftRevision += 1;
+      renderMoods();
+      renderMedia();
+      renderHistory();
+      updateSaveState();
+      if (cloudReady()) await DiarySync.queueEntry({ date, encrypted: null, removedIds: ids, deleted: true });
+      toast('这篇日记已删除');
+    } catch (error) {
+      toast('删除失败，请稍后重试');
+    }
+  }
+
+  function lockNow() {
+    clearPreviews();
+    cryptoKey = null;
+    entries = new Map();
+    draftDirty = false;
+    draftRevision += 1;
+    closeHistory();
+    appView.hidden = true;
+    lockView.hidden = false;
+    updateLockUI();
+    window.scrollTo(0, 0);
+    setTimeout(() => passwordInput.focus(), 0);
+  }
+
+  function requestLock() {
+    if (draftDirty) {
+      askConfirmation({
+        title: '修改还没有保存',
+        text: '现在锁定会放弃未保存的修改。确定要锁定吗？',
+        accept: '放弃并锁定',
+        danger: true,
+        onAccept: lockNow
+      });
+    } else {
+      lockNow();
+    }
+  }
+
+  async function resetDiary() {
+    try {
+      if (cloudReady()) await DiarySync.resetCloud();
+      const transaction = db.transaction([ENTRY_STORE, MEDIA_STORE], 'readwrite');
+      transaction.objectStore(ENTRY_STORE).clear();
+      transaction.objectStore(MEDIA_STORE).clear();
+      await transactionResult(transaction);
+      localStorage.removeItem(AUTH_KEY);
+      auth = null;
+      cryptoKey = null;
+      entries = new Map();
+      clearPreviews();
+      updateLockUI();
+      toast('旧日记已清除，可以重新设置密码');
+      passwordInput.focus();
+    } catch (error) {
+      showLockError('重置失败，请检查浏览器存储权限后重试。');
+    }
+  }
+
+  function addMediaFiles(files) {
+    let rejected = 0;
+    let oversized = 0;
+    let added = 0;
+    Array.from(files).forEach(file => {
+      const supported = ['image/', 'video/', 'audio/'].some(type => file.type.startsWith(type));
+      if (!supported) {
+        rejected += 1;
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        oversized += 1;
+        return;
+      }
+      const item = {
+        id: crypto.randomUUID(),
+        name: file.name || '未命名媒体',
+        type: file.type,
+        size: file.size,
+        file,
+        persisted: false,
+        url: URL.createObjectURL(file)
+      };
+      currentMedia.push(item);
+      added += 1;
+    });
+    mediaInput.value = '';
+    if (rejected) toast(`${rejected} 个文件不是支持的图片、视频或音频格式`);
+    else if (oversized) toast(`${oversized} 个文件超过 49MB，未添加`);
+    if (added) {
+      renderMedia();
+      markDirty();
+    }
+  }
+
+  passwordForm.addEventListener('submit', handlePasswordSubmit);
+  $('passwordToggle').addEventListener('click', () => {
+    const show = passwordInput.type === 'password';
+    passwordInput.type = show ? 'text' : 'password';
+    confirmInput.type = show ? 'text' : 'password';
+    $('passwordToggle').setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+  });
+  passwordInput.addEventListener('input', showLockError);
+  confirmInput.addEventListener('input', showLockError);
+  $('forgotButton').addEventListener('click', () => {
+    askConfirmation({
+      title: '忘记密码？',
+      text: '加密日记无法绕过密码恢复。若要重新使用，只能永久删除全部日记和媒体。',
+      accept: '继续',
+      danger: true,
+      onAccept: () => askConfirmation({
+        title: '最后确认',
+        text: '此操作会清空整本日记，且无法撤销。确定要全部清除并重新设置密码吗？',
+        accept: '全部清除',
+        danger: true,
+        onAccept: resetDiary
+      })
+    });
+  });
+  $('confirmCancel').addEventListener('click', () => {
+    confirmAction = null;
+    confirmDialog.close();
+  });
+  $('confirmAccept').addEventListener('click', async () => {
+    const action = confirmAction;
+    confirmAction = null;
+    confirmDialog.close();
+    if (action) await action();
+  });
+  confirmDialog.addEventListener('cancel', () => { confirmAction = null; });
+  $('lockButton').addEventListener('click', requestLock);
+  $('historyToggle').addEventListener('click', () => {
+    $('historyPanel').classList.add('is-open');
+    $('historyScrim').hidden = false;
+  });
+  $('historyScrim').addEventListener('click', closeHistory);
+  $('todayButton').addEventListener('click', () => selectDate(localDate(new Date())));
+  entryDate.addEventListener('change', () => {
+    if (!entryDate.value) {
+      entryDate.value = currentDate;
+      return;
+    }
+    selectDate(entryDate.value);
+  });
+  titleInput.addEventListener('input', markDirty);
+  bodyInput.addEventListener('input', markDirty);
+  $('uploadButton').addEventListener('click', () => mediaInput.click());
+  mediaInput.addEventListener('change', () => addMediaFiles(mediaInput.files));
+  saveButton.addEventListener('click', saveEntry);
+  deleteEntryButton.addEventListener('click', () => {
+    askConfirmation({
+      title: '删除这篇日记？',
+      text: '这一页的文字、心情和全部媒体都会被永久删除，无法恢复。',
+      accept: '永久删除',
+      danger: true,
+      onAccept: deleteEntry
+    });
+  });
+  window.addEventListener('beforeunload', event => {
+    if (!draftDirty) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+
+  async function initialize() {
+    buildMoodButtons();
+    if (!window.crypto || !crypto.subtle || !window.indexedDB || !crypto.randomUUID) {
+      passwordSubmit.disabled = true;
+      showLockError('当前浏览器不支持所需的加密或存储功能，请使用新版 Chrome、Edge 或 Safari。');
+      return;
+    }
+    try {
+      db = await openDatabase();
+      auth = readAuth();
+      try {
+        await prepareCloudAuth();
+      } catch (error) {
+        cloudAuthBlocked = true;
+      }
+      updateLockUI();
+      passwordSubmit.disabled = false;
+      passwordInput.focus();
+    } catch (error) {
+      passwordSubmit.disabled = true;
+      showLockError('无法打开本地日记数据库，请检查浏览器是否允许本地存储。');
+    }
+  }
+
+  initialize();
+})();
+</script>
+</body>
+</html>

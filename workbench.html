@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="stardew">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#435637">
+<title>小小工作台</title>
+<link rel="icon" href="assets/workbench/stardew-star.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/workbench/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小小工作台">
+<link rel="stylesheet" href="workbench.css">
+<script>
+try{
+  const savedTheme = localStorage.getItem('little-workbench-theme-v1');
+  if(savedTheme === 'chiikawa' || savedTheme === 'stardew') document.documentElement.dataset.theme = savedTheme;
+}catch(error){}
+</script>
+</head>
+<body>
+<div class="workspace">
+  <aside class="sidebar">
+    <button class="brand" type="button" data-open-view="home" aria-label="回到工作台首页">
+      <span class="brand-mark"><img id="brandIcon" src="assets/workbench/stardew-star.png" alt=""></span>
+      <span class="brand-copy"><strong>小小工作台</strong><span>MY LITTLE SPACE</span></span>
+    </button>
+    <div class="nav-caption">我的日常</div>
+    <nav class="primary-nav" id="primaryNav" aria-label="工作台导航"></nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-scene">
+        <img id="sidebarScene" src="assets/workbench/stardew-hero.jpg" alt="当前主题风景">
+        <span>把普通的日子，<br>过成喜欢的生活。</span>
+      </div>
+      <p class="storage-note"><span class="status-dot"></span>本机可离线使用，登录后同步到云端</p>
+    </div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <button class="mobile-brand" type="button" data-open-view="home" aria-label="回到首页">
+        <img id="mobileBrandIcon" src="assets/workbench/stardew-star.png" alt="">
+      </button>
+      <div class="page-heading">
+        <span id="pageKicker">MY LITTLE SPACE</span>
+        <h1 id="pageTitle">今天，也慢慢生活。</h1>
+      </div>
+      <div class="theme-switch" role="group" aria-label="切换工作台主题">
+        <button type="button" data-set-theme="stardew" aria-pressed="true">
+          <img src="assets/workbench/stardew-star.png" alt=""><span>星露谷</span>
+        </button>
+        <button type="button" data-set-theme="chiikawa" aria-pressed="false">
+          <img src="assets/workbench/chiikawa-home.jpg" alt=""><span>Chiikawa</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="home-view" id="homeView" aria-labelledby="heroTitle">
+        <div class="hero">
+          <img class="hero-image" id="heroImage" src="assets/workbench/stardew-hero.jpg" alt="星露谷农场风景">
+          <div class="hero-content">
+            <p class="hero-eyebrow"><span></span> A SMALL DAY, A GOOD DAY</p>
+            <h2 id="heroTitle">认真生活，<br>也记得拥抱小小的快乐。</h2>
+            <p id="todayLabel"></p>
+          </div>
+          <div class="hero-badge"><img id="heroBadgeIcon" src="assets/workbench/stardew-star.png" alt=""><span id="heroBadgeText">鹈鹕镇来信</span></div>
+        </div>
+
+        <section class="overview" aria-labelledby="overviewTitle">
+          <div class="section-heading">
+            <div><span class="section-kicker">TODAY AT A GLANCE</span><h2 id="overviewTitle">今日小览</h2></div>
+            <p>重要的数字和待办，都替你收在这里。</p>
+          </div>
+          <div class="overview-grid">
+            <button class="tool-card ledger-card" type="button" data-open-view="ledger">
+              <span class="tool-card-head">
+                <span class="tool-identity"><span class="tool-icon"><img id="ledgerIcon" src="assets/workbench/stardew-ledger.png" alt=""></span><span><strong>小账本</strong><small id="ledgerCardSubtitle">本月收支</small></span></span>
+                <span class="open-label">打开账本 <span>→</span></span>
+              </span>
+              <span class="balance-label">本月结余</span>
+              <strong class="balance-value" id="ledgerBalance">读取中…</strong>
+              <span class="ledger-stats">
+                <span><small><i class="income-dot"></i>收入</small><strong class="income-value" id="ledgerIncome">—</strong></span>
+                <span><small><i class="expense-dot"></i>支出</small><strong class="expense-value" id="ledgerExpense">—</strong></span>
+              </span>
+              <span class="tool-card-foot"><span id="ledgerName">正在读取账本</span><span id="ledgerCount"></span></span>
+            </button>
+
+            <button class="tool-card todo-card" type="button" data-open-view="todo">
+              <span class="tool-card-head">
+                <span class="tool-identity"><span class="tool-icon"><img id="todoIcon" src="assets/workbench/stardew-todo.png" alt=""></span><span><strong>每日待办</strong><small>四象限清单</small></span></span>
+                <span class="open-label">查看清单 <span>→</span></span>
+              </span>
+              <span class="todo-summary-line"><strong id="todoPending">—</strong><span>项待完成</span><span class="todo-percent" id="todoPercent">—</span></span>
+              <span class="overview-progress" id="todoProgressTrack" role="progressbar" aria-label="今日任务完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="todoProgressBar"></span></span>
+              <span class="todo-message" id="todoMessage">正在读取今日清单</span>
+              <span class="tool-card-foot"><span>今天完成 <strong id="todoCompleted">—</strong> 项</span><span>继续加油 →</span></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="calendar-section" aria-labelledby="calendarSectionTitle">
+          <div class="section-heading">
+            <div><span class="section-kicker">A LITTLE CALENDAR</span><h2 id="calendarSectionTitle">日子与安排</h2></div>
+            <p>整月的待办，都能在这里找到。</p>
+          </div>
+          <div class="home-calendar-layout">
+            <div class="month-calendar">
+              <div class="month-calendar-head">
+                <button class="calendar-nav-button" id="homePreviousMonth" type="button" aria-label="上个月">‹</button>
+                <h3 id="homeCalendarTitle"></h3>
+                <button class="calendar-nav-button" id="homeNextMonth" type="button" aria-label="下个月">›</button>
+                <button class="calendar-today-button" id="homeCalendarToday" type="button">回到今天</button>
+              </div>
+              <div class="home-calendar-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+              <div class="home-calendar-grid" id="homeCalendarGrid"></div>
+            </div>
+            <aside class="selected-day-card" aria-labelledby="selectedDayDate">
+              <span class="section-kicker" id="selectedDayKicker">SELECTED DAY</span>
+              <h3 id="selectedDayDate"></h3>
+              <p class="selected-day-summary" id="selectedDaySummary" aria-live="polite"></p>
+              <div class="selected-day-empty" id="selectedDayEmpty"></div>
+              <ul class="selected-day-list" id="selectedDayTasks"></ul>
+              <p class="selected-day-hint" id="selectedDayHint"></p>
+              <div class="selected-day-actions">
+                <button class="selected-day-primary" id="addDateTodo" type="button">＋ 新建当天待办</button>
+                <button class="selected-day-secondary" id="viewDateTodos" type="button">查看完整清单 <span>→</span></button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="little-note" aria-label="工作台提示">
+          <span class="note-icon"><img id="noteIcon" src="assets/workbench/stardew-home.png" alt=""></span>
+          <div><strong>这个工作台，会慢慢长大。</strong><p>之后有新的想法和小工具，也可以继续安放在这里。</p></div>
+          <span class="note-sign">OUR LITTLE CORNER</span>
+        </section>
+      </section>
+
+      <section class="module-view" id="moduleView" aria-label="工具页面" hidden>
+        <div class="module-frames" id="moduleFrames"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="移动端工作台导航"></nav>
+<div class="workbench-toast" id="workbenchToast" role="status" aria-live="polite"></div>
+<script src="assets/vendor/supabase-js-2.120.0.js"></script>
+<script src="assets/workbench/cloud-config.js"></script>
+<script src="assets/workbench/storage.js"></script>
+<script src="workbench.js"></script>
+</body>
+</html>

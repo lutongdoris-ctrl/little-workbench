@@ -1,0 +1,10 @@
+data/
+工作台素材/
+freetalk-competitive-analysis.html
+*.bak
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.tmp-*/

@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f6fa">
+<title>每日待办 · 四象限</title>
+<link rel="stylesheet" href="workbench-theme.css">
+<script src="workbench-theme.js"></script>
+<style>
+:root{
+  --bg:#f5f6fa;
+  --surface:#ffffff;
+  --text:#202431;
+  --muted:#838999;
+  --border:#e9ebf1;
+  --accent:#343b4c;
+  --red:#df645d;
+  --red-soft:#fff3f1;
+  --amber:#c68a35;
+  --amber-soft:#fff8eb;
+  --blue:#5d83c5;
+  --blue-soft:#f0f5ff;
+  --gray:#858b99;
+  --gray-soft:#f4f5f7;
+  --green:#4d9276;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-width:320px;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 8% 0%,rgba(223,100,93,.055),transparent 27rem),
+    radial-gradient(circle at 100% 15%,rgba(93,131,197,.055),transparent 28rem),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid rgba(93,131,197,.28);outline-offset:3px}
+button:disabled{cursor:default}
+.app{width:min(1120px,calc(100% - 40px));margin:0 auto;padding:38px 0 32px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--accent);color:#fff;box-shadow:0 7px 18px rgba(32,36,49,.15)}
+.brand-mark svg{width:23px;height:23px}
+.brand h1{font-size:22px;line-height:1.25;letter-spacing:.02em}
+.date{display:flex;align-items:center;gap:5px;margin-top:5px;padding:0;border:0;background:transparent;color:var(--muted);font-size:13px;text-align:left}
+.date:hover{color:var(--text)}
+.date svg{width:14px;height:14px}
+.history-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;padding:13px 16px;border:1px solid #dfe4ee;border-radius:13px;background:#eef2f8;color:#626d81;font-size:13px}
+.history-banner[hidden],.composer[hidden]{display:none}
+.back-today{flex:0 0 auto;padding:7px 11px;border:0;border-radius:8px;background:#fff;color:var(--accent);font-size:12px;font-weight:600}
+.day-progress{width:210px}
+.progress-copy{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:var(--muted);font-size:12px}
+.progress-copy strong{color:var(--text);font-size:13px;font-weight:600}
+.progress-track{height:6px;overflow:hidden;border-radius:99px;background:#e5e7ed}
+.progress-bar{width:0;height:100%;border-radius:inherit;background:var(--green);transition:width .3s ease}
+.intro{margin-bottom:22px}
+.eyebrow{margin-bottom:8px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.intro h2{font-size:clamp(25px,3vw,34px);font-weight:700;letter-spacing:-.035em}
+.intro p{margin-top:9px;color:var(--muted);font-size:14px;line-height:1.7}
+.composer{display:grid;grid-template-columns:minmax(0,1fr) 210px 100px auto;gap:10px;margin-bottom:12px;padding:12px;border:1px solid rgba(233,235,241,.9);border-radius:18px;background:var(--surface);box-shadow:0 9px 30px rgba(31,37,53,.055)}
+.task-input,.quadrant-select{height:48px;border:1px solid transparent;border-radius:11px;background:#f7f8fa;color:var(--text);transition:border-color .15s,background .15s}
+.task-input{min-width:0;padding:0 15px}
+.task-input::placeholder{color:#a2a7b3}
+.task-input:hover,.quadrant-select:hover{background:#f3f4f7}
+.task-input:focus,.quadrant-select:focus{border-color:#cbd2df;background:#fff;outline:3px solid rgba(93,131,197,.1)}
+.quadrant-select{padding:0 36px 0 13px;cursor:pointer}
+.add-button{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;padding:0 21px;border:0;border-radius:11px;background:var(--accent);color:#fff;font-weight:600;transition:transform .15s,background .15s}
+.add-button:hover{background:#202635}
+.add-button:active{transform:scale(.97)}
+.add-button svg{width:17px;height:17px}
+.composer.is-invalid .task-input{border-color:var(--red);animation:shake .25s ease}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.routine-strip{display:flex;align-items:center;gap:11px;margin:0 3px 24px;padding:0 2px}
+.routine-strip-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#edf6f1;color:var(--green)}
+.routine-strip-icon svg{width:16px;height:16px}
+.routine-strip-copy{flex:1;color:var(--muted);font-size:12px}
+.routine-strip-copy strong{margin-right:6px;color:var(--text);font-size:13px}
+.routine-manage{padding:7px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--accent);font-size:12px;font-weight:600}
+.routine-manage:hover{border-color:#cdd2dc;background:#fafbfc}
+.routine-mark{display:inline-block;margin-left:7px;padding:1px 5px;border-radius:5px;background:#edf6f1;color:var(--green);font-size:9px;font-weight:600;line-height:1.5;vertical-align:1px}
+.deadline-mark{background:var(--blue-soft);color:var(--blue)}
+.difficulty-tag{flex:0 0 auto;min-width:38px;height:22px;padding:0 7px;border:1px solid transparent;border-radius:6px;font-size:9px;font-weight:700;line-height:20px;text-align:center;letter-spacing:.02em}
+.difficulty-tag:disabled{opacity:.65}
+.difficulty-none{border-style:dashed;border-color:#d8dce4;background:transparent;color:#9ca2af;font-weight:500}
+.difficulty-easy{background:#e5f5ec;color:#438466}
+.difficulty-medium{background:#fff3d9;color:#a67525}
+.difficulty-hard{background:#ffe9e7;color:#c85c56}
+.routine-dialog{width:min(540px,calc(100% - 28px))}
+.schedule-dialog{width:min(500px,calc(100% - 28px))}
+.schedule-form{display:flex;flex-direction:column;gap:14px}
+.schedule-field>span,.schedule-field-label{display:block;margin-bottom:7px;color:var(--muted);font-size:12px;font-weight:600}
+.schedule-field .task-input,.schedule-field .quadrant-select{width:100%}
+.schedule-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.schedule-option{display:flex;align-items:flex-start;gap:9px;padding:12px;border:1px solid var(--border);border-radius:11px;cursor:pointer}
+.schedule-option:has(input:checked){border-color:#9da8ba;background:#f5f7fa}
+.schedule-option input{margin-top:3px;accent-color:var(--accent)}
+.schedule-option strong{display:block;font-size:12px;line-height:1.5}
+.schedule-option small{display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.5}
+.schedule-hint{color:var(--muted);font-size:11px;line-height:1.6}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.dialog-actions button{padding:10px 17px;border:0;border-radius:10px;font-size:13px;font-weight:600}
+.button-secondary{background:#f1f2f5;color:var(--text)}
+.dialog-actions .add-button{height:auto;min-height:41px}
+.routine-description{margin-bottom:14px;color:var(--muted);font-size:12px;line-height:1.6}
+.routine-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.routine-form .add-button{padding:0 15px}
+.routine-submit-field{grid-column:1/-1}
+.routine-submit-field>span{display:none}
+.routine-submit{width:100%}
+.routine-name{grid-column:1/-1}
+.routine-field>span{display:block;margin-bottom:6px;color:var(--muted);font-size:11px;font-weight:600}
+.routine-field .task-input,.routine-field .quadrant-select{width:100%}
+.routine-list-heading{margin:20px 0 7px;color:var(--muted);font-size:11px;font-weight:600}
+.routine-list{list-style:none}
+.routine-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid var(--border)}
+.routine-row-title{min-width:0;flex:1;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.routine-row .origin-tag{flex:0 0 auto;font-size:10px}
+.routine-delete{flex:0 0 auto;padding:5px 7px;border:0;border-radius:7px;background:transparent;color:#a0a5b0;font-size:11px}
+.routine-delete:hover{background:#fff0ef;color:var(--red)}
+.routine-empty{padding:24px 0 12px;color:var(--muted);font-size:12px;text-align:center}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.quadrant{position:relative;min-height:270px;overflow:hidden;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 4px 18px rgba(31,37,53,.035)}
+.quadrant::before{position:absolute;top:0;left:0;width:100%;height:3px;background:var(--q-color);content:""}
+.quadrant[data-quadrant="important-urgent"]{--q-color:var(--red);--q-soft:var(--red-soft)}
+.quadrant[data-quadrant="important"]{--q-color:var(--amber);--q-soft:var(--amber-soft)}
+.quadrant[data-quadrant="urgent"]{--q-color:var(--blue);--q-soft:var(--blue-soft)}
+.quadrant[data-quadrant="neither"]{--q-color:var(--gray);--q-soft:var(--gray-soft)}
+.quadrant-head{display:flex;align-items:center;gap:11px;padding:19px 19px 15px}
+.q-number{display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--q-soft);color:var(--q-color);font-family:Georgia,serif;font-size:15px;font-weight:700}
+.q-heading{min-width:0;flex:1}
+.q-heading h3{font-size:15px;font-weight:700}
+.q-heading p{margin-top:4px;color:var(--muted);font-size:11px}
+.q-count{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border-radius:99px;background:var(--q-soft);color:var(--q-color);font-size:12px;font-weight:700}
+.q-add{display:grid;place-items:center;flex:0 0 auto;width:27px;height:27px;border:0;border-radius:8px;background:var(--q-soft);color:var(--q-color);font-size:19px;line-height:1}
+.q-add:hover{background:var(--q-color);color:#fff}
+.q-add:disabled{opacity:.35;cursor:default;background:var(--q-soft);color:var(--q-color)}
+.task-list{display:flex;flex-direction:column;gap:8px;padding:0 12px 15px;list-style:none}
+.task-row{display:flex;align-items:center;gap:11px;min-height:54px;padding:10px 9px 10px 12px;border:1px solid #eff0f4;border-radius:12px;background:#fff;transition:border-color .18s,box-shadow .18s,opacity .18s,transform .18s}
+.task-row:hover{border-color:#dfe2e9;box-shadow:0 4px 13px rgba(31,37,53,.045)}
+.task-row.is-completing{border-color:rgba(77,146,118,.3);background:#f8fcfa;transform:scale(.985)}
+.check-button{display:grid;place-items:center;flex:0 0 auto;width:21px;height:21px;padding:0;border:1.7px solid #c7cbd5;border-radius:50%;background:#fff;color:#fff;transition:border-color .15s,background .15s,transform .15s}
+.check-button:hover{border-color:var(--green);transform:scale(1.08)}
+.check-button svg{width:13px;height:13px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+.task-row.is-completing .check-button,.archive-list .check-button{border-color:var(--green);background:var(--green)}
+.task-row.is-completing .check-button svg,.archive-list .check-button svg{opacity:1;transform:scale(1)}
+.task-title{min-width:0;flex:1;font-size:14px;line-height:1.55;overflow-wrap:anywhere;transition:color .18s}
+.task-row.is-completing .task-title{color:var(--muted);text-decoration:line-through}
+.delete-button{display:grid;place-items:center;flex:0 0 auto;width:29px;height:29px;padding:0;border:0;border-radius:8px;background:transparent;color:#b0b5c0;opacity:0;transition:opacity .15s,color .15s,background .15s}
+.task-row:hover .delete-button,.delete-button:focus-visible{opacity:1}
+.delete-button:hover{background:#fff0ef;color:var(--red)}
+.delete-button svg{width:16px;height:16px}
+.empty{display:flex;flex:1;width:100%;min-height:150px;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:20px;border:0;background:transparent;color:#a4a9b5;text-align:center;font-size:12px;line-height:1.6;cursor:pointer}
+.empty[hidden]{display:none}
+.empty:hover .empty-icon{border-color:var(--q-color);color:var(--q-color);background:var(--q-soft)}
+.empty:disabled{cursor:default}
+.empty-icon{display:grid;place-items:center;width:35px;height:35px;border:1px dashed #d9dce4;border-radius:50%;color:#b4b9c4;font-size:18px;font-weight:300;transition:color .15s,border-color .15s,background .15s}
+.archive{margin-top:18px;overflow:hidden;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:0 4px 18px rgba(31,37,53,.03)}
+.archive summary{display:flex;align-items:center;gap:12px;padding:18px 20px;cursor:pointer;list-style:none;user-select:none}
+.archive summary::-webkit-details-marker{display:none}
+.archive-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#edf6f1;color:var(--green)}
+.archive-icon svg{width:17px;height:17px}
+.archive-heading{flex:1}
+.archive-heading h2{font-size:14px;font-weight:700}
+.archive-heading p{margin-top:3px;color:var(--muted);font-size:11px}
+.archive-count{padding:4px 9px;border-radius:99px;background:#f1f3f5;color:var(--muted);font-size:12px}
+.chevron{width:17px;height:17px;color:var(--muted);transition:transform .2s}
+.archive[open] .chevron{transform:rotate(180deg)}
+.archive-content{border-top:1px solid var(--border);padding:12px}
+.archive-list{gap:7px;padding:0}
+.archive-list .task-row{min-height:50px;background:#fafbfc}
+.archive-list .task-title{color:var(--muted);text-decoration:line-through}
+.task-meta{display:flex;align-items:center;gap:8px;flex:0 0 auto;color:#9ba0ac;font-size:11px;white-space:nowrap}
+.origin-tag{padding:3px 7px;border-radius:6px;background:var(--tag-soft,#f2f3f5);color:var(--tag-color,#7d8390)}
+.archive-empty{padding:25px 12px;color:var(--muted);text-align:center;font-size:12px}
+.task-row.is-readonly .check-button{opacity:.65}
+.task-row.is-readonly:hover{border-color:#eff0f4;box-shadow:none}
+.calendar-dialog{width:min(420px,calc(100% - 28px));max-height:calc(100vh - 40px);margin:auto;padding:0;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 24px 70px rgba(25,30,43,.2)}
+.calendar-dialog::backdrop{background:rgba(27,31,42,.38);backdrop-filter:blur(3px)}
+.calendar-head{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;border-bottom:1px solid var(--border)}
+.calendar-head h2{flex:1;font-size:17px;text-align:center}
+.calendar-nav,.calendar-close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:9px;background:#f4f5f7;color:var(--text);font-size:20px}
+.calendar-nav:hover,.calendar-close:hover{background:#e9ecf1}
+.calendar-nav:disabled{opacity:.3;cursor:default}
+.calendar-close{font-size:17px}
+.calendar-body{padding:16px 18px 18px}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calendar-weekdays{margin-bottom:7px;color:var(--muted);font-size:11px;text-align:center}
+.calendar-day{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);font-size:13px}
+.calendar-day:hover{background:#f3f5f8}
+.calendar-day.is-today{border-color:#9ca6b8}
+.calendar-day.is-selected{border-color:var(--accent);background:var(--accent);color:#fff}
+.calendar-day:disabled{border-color:transparent;background:transparent;color:#c5c9d1;opacity:.65}
+.calendar-day:disabled::after{background:#d4d8df}
+.calendar-day.has-tasks::after{width:4px;height:4px;border-radius:50%;background:var(--green);content:""}
+.calendar-day.is-selected.has-tasks::after{background:#fff}
+.calendar-day.is-empty{visibility:hidden;pointer-events:none}
+.calendar-day-count{position:absolute;top:3px;right:4px;color:var(--muted);font-size:8px;line-height:1}
+.calendar-day.is-selected .calendar-day-count{color:rgba(255,255,255,.75)}
+.calendar-legend{display:flex;justify-content:space-between;gap:12px;margin-top:14px;color:var(--muted);font-size:11px}
+.calendar-legend button{padding:0;border:0;background:transparent;color:var(--accent);font-weight:600}
+.footer{padding:24px 0 0;color:#a0a5b0;font-size:11px;text-align:center;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:28px;z-index:10;max-width:calc(100% - 40px);padding:10px 17px;border-radius:10px;background:rgba(30,34,45,.93);color:#fff;font-size:13px;opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .2s,transform .2s;box-shadow:0 8px 24px rgba(20,24,35,.18)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){
+  .app{width:min(100% - 28px,620px);padding-top:24px}
+  .topbar{margin-bottom:26px}
+  .day-progress{width:160px}
+  .composer{grid-template-columns:minmax(0,1fr) auto}
+  .composer>.task-input{grid-column:1/-1}
+  .composer>.add-button{grid-column:1/-1}
+  .quadrant-select{width:100%}
+  .board{grid-template-columns:1fr}
+  .quadrant{min-height:210px}
+  .empty{min-height:105px}
+  .delete-button{opacity:.75}
+}
+@media(max-width:480px){
+  .app{width:calc(100% - 24px);padding-top:18px}
+  .topbar{align-items:flex-start;gap:15px}
+  .brand-mark{width:39px;height:39px;border-radius:12px}
+  .brand h1{font-size:19px}
+  .date{font-size:11px}
+  .day-progress{width:112px;padding-top:4px}
+  .progress-copy{font-size:10px}
+  .progress-copy strong{font-size:11px}
+  .intro h2{font-size:25px}
+  .intro p{font-size:13px}
+  .composer{padding:9px;border-radius:15px}
+  .add-button{padding:0 16px}
+  .quadrant-head{padding:17px 15px 13px}
+  .schedule-options{grid-template-columns:1fr}
+  .archive summary{padding:16px}
+  .archive-heading p{display:none}
+  .task-meta{flex-direction:column;align-items:flex-end;gap:4px}
+  .difficulty-tag{min-width:34px;padding:0 5px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m8 13 2.2 2.2L16 9.5"/></svg>
+      </div>
+      <div><h1>每日待办</h1><button class="date" id="dateButton" type="button" aria-haspopup="dialog" title="打开日历"><span id="todayLabel"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
+    </div>
+    <div class="day-progress" aria-label="今日任务完成进度">
+      <div class="progress-copy"><span id="progressText">0 项待办</span><strong id="progressPercent">0%</strong></div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+  </header>
+
+  <section class="intro" aria-labelledby="pageTitle">
+    <div class="eyebrow" id="viewEyebrow">A clear day starts here</div>
+    <h2 id="pageTitle">把今天，安排得明白一点。</h2>
+    <p id="viewSubtitle">Attention is all you need.</p>
+  </section>
+
+  <div class="history-banner" id="historyBanner" hidden>
+    <span id="historyLabel">正在查看历史归档清单</span>
+    <button class="back-today" id="backToday" type="button">回到今天</button>
+  </div>
+
+  <form class="composer" id="taskForm">
+    <label class="sr-only" for="taskInput">任务名称</label>
+    <input class="task-input" id="taskInput" type="text" maxlength="100" placeholder="添加一件要做的事…" autocomplete="off">
+    <label class="sr-only" for="quadrantSelect">任务分区</label>
+    <select class="quadrant-select" id="quadrantSelect">
+      <option value="important-urgent">重要且紧急 · 立即做</option>
+      <option value="important">重要但不紧急 · 计划做</option>
+      <option value="urgent">紧急但不重要 · 快速处理</option>
+      <option value="neither">不重要且不紧急 · 可减少</option>
+    </select>
+    <label class="sr-only" for="difficultySelect">难度标签</label>
+    <select class="quadrant-select" id="difficultySelect">
+      <option value="none">无难度</option>
+      <option value="easy">easy</option>
+      <option value="medium">medium</option>
+      <option value="hard">hard</option>
+    </select>
+    <button class="add-button" type="submit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      添加任务
+    </button>
+  </form>
+
+  <div class="routine-strip">
+    <span class="routine-strip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9a4 4 0 0 0-4 4v1M4 17h9a4 4 0 0 0 4-4v-1M17 4l3 3-3 3M7 14l-3 3 3 3"/></svg></span>
+    <span class="routine-strip-copy"><strong>周期任务</strong><span id="routineSummary">设置后按周期自动加入清单</span></span>
+    <button class="routine-manage" id="routineButton" type="button" aria-haspopup="dialog">管理周期</button>
+  </div>
+
+  <section class="board" id="board" aria-label="任务四象限"></section>
+
+  <details class="archive" id="archive">
+    <summary>
+      <span class="archive-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7v12h16V7M3 3h18v4H3zM9 11h6"/></svg></span>
+      <span class="archive-heading"><h2>已完成归档</h2><p id="archiveHint">点击展开，取消勾选可恢复任务</p></span>
+      <span class="archive-count" id="archiveCount">0 项</span>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="archive-content" id="archiveContent"></div>
+  </details>
+
+  <footer class="footer">登录后自动同步到云端；本机模式保存到 data/workbench.json</footer>
+</main>
+<dialog class="calendar-dialog" id="calendarDialog" aria-labelledby="calendarTitle">
+  <div class="calendar-head">
+    <button class="calendar-nav" id="previousMonth" type="button" aria-label="上个月">‹</button>
+    <h2 id="calendarTitle"></h2>
+    <button class="calendar-nav" id="nextMonth" type="button" aria-label="下个月">›</button>
+    <button class="calendar-close" id="closeCalendar" type="button" aria-label="关闭日历">×</button>
+  </div>
+  <div class="calendar-body">
+    <div class="calendar-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div class="calendar-legend"><span>绿点表示当天留有清单</span><button id="calendarToday" type="button">回到今天</button></div>
+  </div>
+</dialog>
+<dialog class="calendar-dialog routine-dialog" id="routineDialog" aria-labelledby="routineTitle">
+  <div class="calendar-head">
+    <h2 id="routineTitle">周期任务</h2>
+    <button class="calendar-close" id="closeRoutines" type="button" aria-label="关闭周期管理">×</button>
+  </div>
+  <div class="calendar-body">
+    <p class="routine-description">适合每日打卡、每周复盘、每月缴费等重复事项。到期的任务会自动进入当天清单。</p>
+    <form class="routine-form" id="routineForm">
+      <label class="sr-only" for="routineInput">周期任务名称</label>
+      <input class="task-input routine-name" id="routineInput" type="text" maxlength="100" placeholder="例如：每周复盘" autocomplete="off">
+      <label class="routine-field"><span>开始日期</span><input class="task-input" id="routineStart" type="date" required></label>
+      <label class="routine-field"><span>重复频率</span><select class="quadrant-select" id="routineFrequency">
+        <option value="daily">每天</option>
+        <option value="weekdays">每个工作日</option>
+        <option value="weekly">每周（同星期）</option>
+        <option value="monthly">每月（同日期）</option>
+      </select></label>
+      <label class="routine-field"><span>所属象限</span><select class="quadrant-select" id="routineQuadrant">
+        <option value="important-urgent">重要且紧急</option>
+        <option value="important" selected>重要但不紧急</option>
+        <option value="urgent">紧急但不重要</option>
+        <option value="neither">不重要且不紧急</option>
+      </select></label>
+      <label class="routine-field"><span>难度标签</span><select class="quadrant-select" id="routineDifficulty">
+        <option value="none">无难度</option>
+        <option value="easy">easy · 简单</option>
+        <option value="medium">medium · 中等</option>
+        <option value="hard">hard · 困难</option>
+      </select></label>
+      <label class="routine-field routine-submit-field"><span>&nbsp;</span><button class="add-button routine-submit" type="submit">添加周期任务</button></label>
+    </form>
+    <div class="routine-list-heading" id="routineListHeading">已设置的周期 · 0</div>
+    <ul class="routine-list" id="routineList"></ul>
+  </div>
+</dialog>
+<dialog class="calendar-dialog schedule-dialog" id="scheduleDialog" aria-labelledby="scheduleTitle">
+  <div class="calendar-head">
+    <h2 id="scheduleTitle">添加日程</h2>
+    <button class="calendar-close" id="closeSchedule" type="button" aria-label="关闭添加日程">×</button>
+  </div>
+  <div class="calendar-body">
+    <form class="schedule-form" id="scheduleForm">
+      <label class="schedule-field"><span>日程内容</span><input class="task-input" id="scheduleInput" type="text" maxlength="100" placeholder="例如：准备面试" autocomplete="off"></label>
+      <label class="schedule-field"><span>所属象限</span><select class="quadrant-select" id="scheduleQuadrant">
+        <option value="important-urgent">重要且紧急</option>
+        <option value="important">重要但不紧急</option>
+        <option value="urgent">紧急但不重要</option>
+        <option value="neither">不重要且不紧急</option>
+      </select></label>
+      <label class="schedule-field"><span>难度标签</span><select class="quadrant-select" id="scheduleDifficulty">
+        <option value="none">无难度</option>
+        <option value="easy">easy · 简单</option>
+        <option value="medium">medium · 中等</option>
+        <option value="hard">hard · 困难</option>
+      </select></label>
+      <label class="schedule-field"><span>目标日期</span><input class="task-input" id="scheduleDate" type="date" required></label>
+      <div class="schedule-field">
+        <span class="schedule-field-label">显示方式</span>
+        <div class="schedule-options">
+          <label class="schedule-option"><input type="radio" name="scheduleMode" value="once" checked><span><strong>仅在目标日期显示</strong><small>适合某一天单独完成的任务</small></span></label>
+          <label class="schedule-option"><input type="radio" name="scheduleMode" value="until"><span><strong>每天显示，直到截止或完成</strong><small>从今天起持续出现在待办中</small></span></label>
+        </div>
+      </div>
+      <p class="schedule-hint" id="scheduleHint">任务会保存在选定日期，可通过日历查看。</p>
+      <div class="dialog-actions"><button class="button-secondary" id="cancelSchedule" type="button">取消</button><button class="add-button" type="submit">添加日程</button></div>
+    </form>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/vendor/supabase-js-2.120.0.js"></script>
+<script src="assets/workbench/cloud-config.js"></script>
+<script src="assets/workbench/storage.js"></script>
+<script>
+const STORAGE_KEY = 'daily-quadrant-todos-v1';
+const ROUTINE_STORAGE_KEY = 'daily-quadrant-routines-v1';
+const QUADRANTS = [
+  {id:'important-urgent',number:'Ⅰ',title:'重要且紧急',hint:'优先处理，立即行动',color:'#df645d',soft:'#fff3f1'},
+  {id:'important',number:'Ⅱ',title:'重要但不紧急',hint:'提前规划，持续推进',color:'#c68a35',soft:'#fff8eb'},
+  {id:'urgent',number:'Ⅲ',title:'紧急但不重要',hint:'快速处理，适当委托',color:'#5d83c5',soft:'#f0f5ff'},
+  {id:'neither',number:'Ⅳ',title:'不重要且不紧急',hint:'延后处理，尽量减少',color:'#858b99',soft:'#f4f5f7'}
+];
+const DIFFICULTY_LEVELS = ['none','easy','medium','hard'];
+const DIFFICULTY_LABELS = {none:'＋ 难度',easy:'easy',medium:'medium',hard:'hard'};
+const icons = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>'
+};
+let tasks = [];
+let routines = [];
+let toastTimer;
+let midnightTimer;
+let currentDate = dateKey(new Date());
+let selectedDate = currentDate;
+let calendarCursor = dateFromKey(selectedDate);
+const completionTimers = new Map();
+let workbenchReady = false;
+let pendingWorkbenchOpen = null;
+const pendingRemoteValues = new Map();
+
+function dateKey(date){
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,'0');
+  const d = String(date.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+function dateFromKey(key){
+  const [y,m,d] = key.split('-').map(Number);
+  return new Date(y,m-1,d);
+}
+function isDateKey(value){
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(dateFromKey(value).getTime());
+}
+function fullDateLabel(key){
+  return new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(dateFromKey(key));
+}
+function isViewingToday(){
+  return selectedDate === currentDate;
+}
+function taskCompletionDate(task){
+  return task.completedAt ? dateKey(new Date(task.completedAt)) : null;
+}
+function tasksForDate(key){
+  return tasks.filter(task => {
+    if(!task.repeatUntilDue || !isDateKey(task.dueDate)) return task.date === key;
+    if(key < task.date || key > task.dueDate) return false;
+    if(!task.done) return true;
+    const completedDate = taskCompletionDate(task);
+    return completedDate && key <= completedDate;
+  });
+}
+function isTaskCompletedOnDate(task,key){
+  if(!task.done) return false;
+  return task.repeatUntilDue ? taskCompletionDate(task) === key : true;
+}
+function calendarSummary(){
+  const dateKeys = new Set();
+  for(const task of tasks){
+    if(!isDateKey(task.date)) continue;
+    if(task.repeatUntilDue && isDateKey(task.dueDate) && task.dueDate >= task.date){
+      const cursor = dateFromKey(task.date);
+      while(dateKey(cursor) <= task.dueDate){
+        dateKeys.add(dateKey(cursor));
+        cursor.setDate(cursor.getDate()+1);
+      }
+    }else{
+      dateKeys.add(task.date);
+    }
+  }
+  const days = {};
+  [...dateKeys].sort().forEach(key => {
+    const dayTasks = tasksForDate(key).sort((a,b) => {
+      const completedOrder = Number(isTaskCompletedOnDate(a,key)) - Number(isTaskCompletedOnDate(b,key));
+      return completedOrder || (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    if(!dayTasks.length) return;
+    const completed = dayTasks.filter(task => isTaskCompletedOnDate(task,key)).length;
+    days[key] = {
+      total:dayTasks.length,
+      completed,
+      pending:dayTasks.length-completed,
+      tasks:dayTasks.map(task => ({text:task.text,completed:isTaskCompletedOnDate(task,key)}))
+    };
+  });
+  return days;
+}
+
+function loadTasks(){
+  try{
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if(!Array.isArray(data)) return [];
+    return data
+      .filter(task => task && typeof task.id === 'string' && typeof task.text === 'string' && QUADRANTS.some(q => q.id === task.quadrant))
+      .map(task => ({
+        ...task,
+        date:isDateKey(task.date) ? task.date : dateKey(new Date(task.createdAt || Date.now())),
+        difficulty:DIFFICULTY_LEVELS.includes(task.difficulty) ? task.difficulty : 'none'
+      }));
+  }catch(error){
+    return [];
+  }
+}
+function saveTasks(){
+  WorkbenchStorage.save(STORAGE_KEY, tasks);
+  window.WorkbenchBridge?.postSummary();
+}
+function loadRoutines(){
+  try{
+    const data = JSON.parse(localStorage.getItem(ROUTINE_STORAGE_KEY) || '[]');
+    if(!Array.isArray(data)) return [];
+    return data
+      .filter(routine => routine && typeof routine.id === 'string' && typeof routine.text === 'string' && QUADRANTS.some(q => q.id === routine.quadrant))
+      .map(routine => ({
+        ...routine,
+        frequency:['daily','weekdays','weekly','monthly'].includes(routine.frequency) ? routine.frequency : 'daily',
+        startDate:isDateKey(routine.startDate) ? routine.startDate : dateKey(new Date(routine.createdAt || Date.now())),
+        difficulty:DIFFICULTY_LEVELS.includes(routine.difficulty) ? routine.difficulty : 'none',
+        skippedDates:Array.isArray(routine.skippedDates) ? routine.skippedDates.filter(isDateKey) : []
+      }));
+  }catch(error){
+    return [];
+  }
+}
+function saveRoutines(){
+  WorkbenchStorage.save(ROUTINE_STORAGE_KEY, routines);
+  window.WorkbenchBridge?.postSummary();
+}
+function routineMatchesDate(routine,key){
+  const startKey = routine.startDate;
+  if(!isDateKey(startKey) || key < startKey) return false;
+  const date = dateFromKey(key);
+  const start = dateFromKey(startKey);
+  if(routine.frequency === 'daily') return true;
+  if(routine.frequency === 'weekdays') return date.getDay() >= 1 && date.getDay() <= 5;
+  if(routine.frequency === 'weekly'){
+    const dayNumber = d => Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 86400000;
+    return (dayNumber(date)-dayNumber(start)) % 7 === 0;
+  }
+  if(routine.frequency === 'monthly'){
+    const lastDay = new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+    return date.getDate() === Math.min(start.getDate(),lastDay);
+  }
+  return false;
+}
+function frequencyLabel(routine){
+  const start = dateFromKey(routine.startDate);
+  if(routine.frequency === 'weekdays') return '工作日';
+  if(routine.frequency === 'weekly') return `每周${['日','一','二','三','四','五','六'][start.getDay()]}`;
+  if(routine.frequency === 'monthly') return `每月${start.getDate()}日`;
+  return '每天';
+}
+function ensureRecurringTasks(){
+  let changed = false;
+  for(const routine of routines){
+    if(!routineMatchesDate(routine,currentDate)) continue;
+    const exists = tasks.some(task => task.routineId === routine.id && task.date === currentDate);
+    if(exists || routine.skippedDates.includes(currentDate)) continue;
+    tasks.push({
+      id:uid(),routineId:routine.id,text:routine.text,quadrant:routine.quadrant,
+      difficulty:routine.difficulty || 'none',repeatLabel:frequencyLabel(routine),done:false,date:currentDate,createdAt:Date.now(),completedAt:null
+    });
+    changed = true;
+  }
+  if(changed) saveTasks();
+}
+function renderRoutines(){
+  document.getElementById('routineSummary').textContent = routines.length ? `已设置 ${routines.length} 项，按周期自动加入` : '设置后按周期自动加入清单';
+  document.getElementById('routineListHeading').textContent = `已设置的周期 · ${routines.length}`;
+  const list = document.getElementById('routineList');
+  if(!routines.length){
+    const empty = document.createElement('li');
+    empty.className = 'routine-empty';
+    empty.textContent = '还没有周期任务，从上方添加一项吧';
+    list.replaceChildren(empty);
+    return;
+  }
+  list.replaceChildren(...routines.map(routine => {
+    const q = quadrantById(routine.quadrant);
+    const row = document.createElement('li');
+    row.className = 'routine-row';
+    const title = document.createElement('span');
+    title.className = 'routine-row-title';
+    title.textContent = routine.text;
+    const repeatTag = document.createElement('span');
+    repeatTag.className = 'origin-tag';
+    repeatTag.textContent = frequencyLabel(routine);
+    const tag = document.createElement('span');
+    tag.className = 'origin-tag';
+    tag.style.setProperty('--tag-color',q.color);
+    tag.style.setProperty('--tag-soft',q.soft);
+    tag.textContent = q.title;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'routine-delete';
+    remove.textContent = '删除';
+    remove.setAttribute('aria-label',`删除周期任务：${routine.text}`);
+    remove.addEventListener('click',() => deleteRoutine(routine.id));
+    row.append(title,repeatTag,tag,remove);
+    return row;
+  }));
+}
+function openRoutines(){
+  renderRoutines();
+  document.getElementById('routineDialog').showModal();
+  requestAnimationFrame(() => document.getElementById('routineInput').focus());
+}
+function addRoutine(text,quadrant,frequency,startDate,difficulty){
+  if(!isDateKey(startDate) || startDate < currentDate || !['daily','weekdays','weekly','monthly'].includes(frequency) || !DIFFICULTY_LEVELS.includes(difficulty)){
+    showToast('请选择有效的开始日期和重复频率');
+    return false;
+  }
+  if(routines.some(routine => routine.text === text)){
+    showToast('这项周期任务已经存在了');
+    return false;
+  }
+  const routine = {id:uid(),text,quadrant,frequency,startDate,difficulty,createdAt:Date.now(),skippedDates:[]};
+  routines.push(routine);
+  saveRoutines();
+  ensureRecurringTasks();
+  renderRoutines();
+  renderView();
+  showToast(routineMatchesDate(routine,currentDate) ? '已加入今天，之后按周期自动生成' : '已保存，将按所选周期自动生成');
+  return true;
+}
+function deleteRoutine(id){
+  const routine = routines.find(item => item.id === id);
+  if(!routine || !confirm(`删除周期任务“${routine.text}”？已经生成的任务会保留。`)) return;
+  routines = routines.filter(item => item.id !== id);
+  saveRoutines();
+  renderRoutines();
+  showToast('已停止自动生成这项周期任务');
+}
+function uid(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+}
+function quadrantById(id){
+  return QUADRANTS.find(q => q.id === id);
+}
+function buildBoard(){
+  const board = document.getElementById('board');
+  board.innerHTML = QUADRANTS.map(q => `
+    <section class="quadrant" data-quadrant="${q.id}" aria-labelledby="title-${q.id}">
+      <div class="quadrant-head">
+        <span class="q-number" aria-hidden="true">${q.number}</span>
+        <div class="q-heading"><h3 id="title-${q.id}">${q.title}</h3><p>${q.hint}</p></div>
+        <span class="q-count" id="count-${q.id}">0</span>
+        <button class="q-add" type="button" data-open-add="${q.id}" aria-label="添加日程到${q.title}" title="添加日程">＋</button>
+      </div>
+      <ul class="task-list" id="list-${q.id}"></ul>
+      <button type="button" class="empty" id="empty-${q.id}" data-open-add="${q.id}" aria-label="添加日程到${q.title}"><span class="empty-icon" aria-hidden="true">＋</span><span>这个分区暂时是空的<br>点击 + 添加日程</span></button>
+    </section>`).join('');
+  board.querySelectorAll('[data-open-add]').forEach(button => button.addEventListener('click',() => openSchedule(button.dataset.openAdd)));
+}
+function createTaskElement(task,archived = false){
+  const item = document.createElement('li');
+  const readOnly = !isViewingToday();
+  item.className = `task-row${readOnly ? ' is-readonly' : ''}`;
+  item.dataset.taskId = task.id;
+
+  const check = document.createElement('button');
+  check.type = 'button';
+  check.className = 'check-button';
+  check.setAttribute('role','checkbox');
+  check.setAttribute('aria-checked',String(archived));
+  check.setAttribute('aria-label',readOnly ? `${selectedDate > currentDate ? '未来' : '历史'}任务：${task.text}` : archived ? `恢复任务：${task.text}` : `完成任务：${task.text}`);
+  check.innerHTML = icons.check;
+  check.disabled = readOnly;
+  if(!readOnly) check.addEventListener('click',() => toggleTask(task.id));
+
+  const title = document.createElement('span');
+  title.className = 'task-title';
+  title.textContent = task.text;
+  if(task.routineId){
+    const mark = document.createElement('span');
+    mark.className = 'routine-mark';
+    mark.textContent = task.repeatLabel || '每天';
+    title.append(mark);
+  }
+  if(task.repeatUntilDue && task.dueDate){
+    const due = dateFromKey(task.dueDate);
+    const mark = document.createElement('span');
+    mark.className = 'routine-mark deadline-mark';
+    mark.textContent = `截止${due.getMonth()+1}/${due.getDate()}`;
+    title.append(mark);
+  }
+
+  const difficulty = DIFFICULTY_LEVELS.includes(task.difficulty) ? task.difficulty : 'none';
+  const difficultyButton = document.createElement('button');
+  difficultyButton.type = 'button';
+  difficultyButton.className = `difficulty-tag difficulty-${difficulty}`;
+  difficultyButton.textContent = DIFFICULTY_LABELS[difficulty];
+  difficultyButton.title = '点击切换难度';
+  difficultyButton.disabled = selectedDate < currentDate;
+  difficultyButton.setAttribute('aria-label',difficulty === 'none' ? `为任务添加难度：${task.text}` : `任务难度 ${difficulty}，点击切换：${task.text}`);
+  if(!difficultyButton.disabled) difficultyButton.addEventListener('click',() => cycleTaskDifficulty(task.id));
+
+  item.append(check,title,difficultyButton);
+  if(archived){
+    const q = quadrantById(task.quadrant);
+    const meta = document.createElement('span');
+    meta.className = 'task-meta';
+    const tag = document.createElement('span');
+    tag.className = 'origin-tag';
+    tag.style.setProperty('--tag-color',q.color);
+    tag.style.setProperty('--tag-soft',q.soft);
+    tag.textContent = q.title;
+    const time = document.createElement('time');
+    time.dateTime = new Date(task.completedAt).toISOString();
+    time.textContent = formatCompletedTime(task.completedAt);
+    meta.append(tag,time);
+    item.append(meta);
+  }
+  if(!readOnly || selectedDate > currentDate){
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'delete-button';
+    remove.setAttribute('aria-label',`删除任务：${task.text}`);
+    remove.innerHTML = icons.trash;
+    remove.addEventListener('click',() => deleteTask(task.id));
+    item.append(remove);
+  }
+  return item;
+}
+function cycleTaskDifficulty(id){
+  if(selectedDate < currentDate) return;
+  const task = tasks.find(item => item.id === id);
+  if(!task || !tasksForDate(selectedDate).some(item => item.id === id)) return;
+  const current = DIFFICULTY_LEVELS.includes(task.difficulty) ? task.difficulty : 'none';
+  task.difficulty = DIFFICULTY_LEVELS[(DIFFICULTY_LEVELS.indexOf(current)+1)%DIFFICULTY_LEVELS.length];
+  saveTasks();
+  renderTasks();
+}
+function renderTasks(){
+  const dayTasks = tasksForDate(selectedDate);
+  for(const q of QUADRANTS){
+    const items = dayTasks.filter(task => !isTaskCompletedOnDate(task,selectedDate) && task.quadrant === q.id).sort((a,b) => b.createdAt - a.createdAt);
+    const list = document.getElementById(`list-${q.id}`);
+    list.replaceChildren(...items.map(task => createTaskElement(task)));
+    document.getElementById(`empty-${q.id}`).hidden = items.length > 0;
+    document.getElementById(`count-${q.id}`).textContent = items.length;
+  }
+  const completed = dayTasks.filter(task => isTaskCompletedOnDate(task,selectedDate)).sort((a,b) => b.completedAt - a.completedAt);
+  const archiveContent = document.getElementById('archiveContent');
+  if(completed.length){
+    const list = document.createElement('ul');
+    list.className = 'task-list archive-list';
+    list.setAttribute('aria-label','已完成任务');
+    list.append(...completed.map(task => createTaskElement(task,true)));
+    archiveContent.replaceChildren(list);
+  }else{
+    archiveContent.innerHTML = '<div class="archive-empty">完成的任务会在这里妥善收好</div>';
+  }
+  document.getElementById('archiveCount').textContent = `${completed.length} 项`;
+  updateProgress(dayTasks,completed.length);
+  if(document.getElementById('calendarDialog').open) renderCalendar();
+}
+function renderView(){
+  const today = isViewingToday();
+  const future = selectedDate > currentDate;
+  document.getElementById('todayLabel').textContent = fullDateLabel(selectedDate);
+  document.getElementById('viewEyebrow').textContent = today ? 'A clear day starts here' : future ? 'A plan for another day' : 'A page from your archive';
+  document.getElementById('pageTitle').textContent = today ? '把今天，安排得明白一点。' : future ? '提前安排，让未来更有条理。' : '那一天的安排，都好好收着。';
+  document.getElementById('viewSubtitle').textContent = today ? 'Attention is all you need.' : future ? '这里可以查看未来安排，点击象限加号可继续添加日程。' : '历史清单为只读状态，选择今天即可继续添加和完成任务。';
+  document.getElementById('historyBanner').hidden = today;
+  document.getElementById('historyLabel').textContent = `正在查看 ${fullDateLabel(selectedDate)} 的${future ? '未来' : '归档'}清单`;
+  document.getElementById('taskForm').hidden = !today;
+  document.getElementById('archiveHint').textContent = today ? '点击展开，取消勾选可恢复任务' : '点击展开，查看当天已完成的任务';
+  document.querySelector('.day-progress').setAttribute('aria-label',today ? '今日任务完成进度' : `${fullDateLabel(selectedDate)}任务完成进度`);
+  document.querySelectorAll('[data-open-add]').forEach(button => { button.disabled = selectedDate < currentDate; });
+  renderTasks();
+}
+function updateProgress(dayTasks,completedCount){
+  const pendingCount = dayTasks.length - completedCount;
+  const percent = dayTasks.length ? Math.round(completedCount / dayTasks.length * 100) : 0;
+  document.getElementById('progressText').textContent = `${pendingCount} 项待办 · ${completedCount} 项完成`;
+  document.getElementById('progressPercent').textContent = `${percent}%`;
+  document.getElementById('progressBar').style.width = `${percent}%`;
+  const track = document.getElementById('progressTrack');
+  track.setAttribute('aria-valuenow',String(percent));
+  track.setAttribute('aria-valuetext',`共 ${dayTasks.length} 项任务，已完成 ${completedCount} 项`);
+}
+function addTask(text,quadrant,difficulty = 'none'){
+  if(!isViewingToday()) return;
+  tasks.push({id:uid(),text,quadrant,difficulty,done:false,date:currentDate,dueDate:null,repeatUntilDue:false,createdAt:Date.now(),completedAt:null});
+  saveTasks();
+  renderTasks();
+}
+function openSchedule(quadrant){
+  if(selectedDate < currentDate) return;
+  const dateInput = document.getElementById('scheduleDate');
+  document.getElementById('scheduleInput').value = '';
+  document.getElementById('scheduleQuadrant').value = quadrant;
+  document.getElementById('scheduleDifficulty').value = 'none';
+  dateInput.min = currentDate;
+  dateInput.value = selectedDate > currentDate ? selectedDate : currentDate;
+  document.querySelector('input[name="scheduleMode"][value="once"]').checked = true;
+  updateScheduleHint();
+  document.getElementById('scheduleDialog').showModal();
+  requestAnimationFrame(() => document.getElementById('scheduleInput').focus());
+}
+function updateScheduleHint(){
+  const mode = document.querySelector('input[name="scheduleMode"]:checked').value;
+  const date = document.getElementById('scheduleDate').value;
+  const hint = document.getElementById('scheduleHint');
+  if(!isDateKey(date)){
+    hint.textContent = '请选择有效的目标日期。';
+    return;
+  }
+  hint.textContent = mode === 'until'
+    ? `将从今天起每天显示，直到 ${fullDateLabel(date)} 结束；完成后归入完成当天。`
+    : `任务会保存在 ${fullDateLabel(date)}，可通过日历查看。`;
+}
+function addScheduledTask(text,quadrant,targetDate,mode,difficulty){
+  if(!text || !isDateKey(targetDate) || targetDate < currentDate || !QUADRANTS.some(q => q.id === quadrant) || !DIFFICULTY_LEVELS.includes(difficulty)) return false;
+  const repeatUntilDue = mode === 'until';
+  tasks.push({
+    id:uid(),text,quadrant,difficulty,done:false,date:repeatUntilDue ? currentDate : targetDate,
+    dueDate:repeatUntilDue ? targetDate : null,repeatUntilDue,createdAt:Date.now(),completedAt:null
+  });
+  saveTasks();
+  document.getElementById('scheduleDialog').close();
+  renderView();
+  showToast(repeatUntilDue ? '已添加，将每天显示直至截止或完成' : `已添加到 ${fullDateLabel(targetDate)}`);
+  return true;
+}
+function openFromWorkbench(request){
+  if(!request || !isDateKey(request.date) || typeof request.create !== 'boolean') return;
+  if(request.create && request.date < currentDate){
+    showToast('历史清单为只读状态');
+    return;
+  }
+  selectedDate = request.date;
+  calendarCursor = dateFromKey(request.date);
+  document.getElementById('archive').open = false;
+  document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+  renderView();
+  window.scrollTo(0,0);
+  if(request.create) openSchedule('important');
+}
+function toggleTask(id){
+  const task = tasks.find(item => item.id === id);
+  if(!task || !isViewingToday() || !tasksForDate(currentDate).some(item => item.id === id) || completionTimers.has(id)) return;
+  if(task.done){
+    task.done = false;
+    task.completedAt = null;
+    saveTasks();
+    renderTasks();
+    showToast('任务已恢复到原分区');
+    return;
+  }
+  const row = document.querySelector(`.task-row[data-task-id="${CSS.escape(id)}"]`);
+  if(row){
+    row.classList.add('is-completing');
+    const check = row.querySelector('.check-button');
+    check.setAttribute('aria-checked','true');
+    check.disabled = true;
+  }
+  const timer = setTimeout(() => {
+    completionTimers.delete(id);
+    task.done = true;
+    task.completedAt = Date.now();
+    saveTasks();
+    renderTasks();
+    showToast('已完成，做得好');
+  },240);
+  completionTimers.set(id,timer);
+}
+function deleteTask(id){
+  const task = tasks.find(item => item.id === id);
+  if(!task || selectedDate < currentDate || !tasksForDate(selectedDate).some(item => item.id === id)) return;
+  const message = task.repeatUntilDue ? `删除“${task.text}”及其所有后续显示吗？` : `确定删除“${task.text}”吗？`;
+  if(!confirm(message)) return;
+  if(completionTimers.has(id)){
+    clearTimeout(completionTimers.get(id));
+    completionTimers.delete(id);
+  }
+  if(task.routineId){
+    const routine = routines.find(item => item.id === task.routineId);
+    if(routine && !routine.skippedDates.includes(task.date)){
+      routine.skippedDates.push(task.date);
+      saveRoutines();
+    }
+  }
+  tasks = tasks.filter(item => item.id !== id);
+  saveTasks();
+  renderTasks();
+  showToast('任务已删除');
+}
+function selectDate(key){
+  if(!isDateKey(key)) return;
+  selectedDate = key;
+  calendarCursor = dateFromKey(key);
+  document.getElementById('archive').open = false;
+  document.getElementById('calendarDialog').close();
+  renderView();
+  window.scrollTo(0,0);
+}
+function openCalendar(){
+  calendarCursor = dateFromKey(selectedDate);
+  renderCalendar();
+  document.getElementById('calendarDialog').showModal();
+}
+function renderCalendar(){
+  const year = calendarCursor.getFullYear();
+  const month = calendarCursor.getMonth();
+  document.getElementById('calendarTitle').textContent = `${year}年 ${month+1}月`;
+  const offset = (new Date(year,month,1).getDay()+6)%7;
+  const days = new Date(year,month+1,0).getDate();
+  let html = '';
+  for(let i=0;i<offset;i++) html += '<span class="calendar-day is-empty" aria-hidden="true"></span>';
+  for(let day=1;day<=days;day++){
+    const key = dateKey(new Date(year,month,day));
+    const count = tasksForDate(key).length;
+    const classes = ['calendar-day'];
+    if(count) classes.push('has-tasks');
+    if(key === currentDate) classes.push('is-today');
+    if(key === selectedDate) classes.push('is-selected');
+    html += `<button type="button" class="${classes.join(' ')}" data-date="${key}" aria-label="${fullDateLabel(key)}，${count} 项任务" aria-pressed="${key === selectedDate}">
+      <span>${day}</span>${count ? `<span class="calendar-day-count">${count}</span>` : ''}
+    </button>`;
+  }
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = html;
+  grid.querySelectorAll('button[data-date]').forEach(button => button.addEventListener('click',() => selectDate(button.dataset.date)));
+}
+function changeMonth(delta){
+  calendarCursor = new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+delta,1);
+  renderCalendar();
+}
+function scheduleMidnightRefresh(){
+  clearTimeout(midnightTimer);
+  const nextMidnight = new Date();
+  nextMidnight.setHours(24,0,0,50);
+  midnightTimer = setTimeout(refreshCurrentDate,nextMidnight.getTime()-Date.now());
+}
+function refreshCurrentDate(){
+  const latest = dateKey(new Date());
+  if(latest !== currentDate){
+    currentDate = latest;
+    selectedDate = latest;
+    calendarCursor = dateFromKey(latest);
+    document.getElementById('archive').open = false;
+    ensureRecurringTasks();
+    renderView();
+    window.WorkbenchBridge?.postSummary();
+    showToast('新的一天，今日清单已更新');
+  }
+  scheduleMidnightRefresh();
+}
+function formatCompletedTime(timestamp){
+  const date = new Date(timestamp);
+  const now = new Date();
+  const time = date.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+  const isToday = date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+  return isToday ? `今天 ${time}` : `${date.getMonth()+1}月${date.getDate()}日 ${time}`;
+}
+function showToast(message){
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'),1800);
+}
+
+document.getElementById('dateButton').addEventListener('click',openCalendar);
+document.getElementById('backToday').addEventListener('click',() => selectDate(currentDate));
+document.getElementById('calendarToday').addEventListener('click',() => selectDate(currentDate));
+document.getElementById('closeCalendar').addEventListener('click',() => document.getElementById('calendarDialog').close());
+document.getElementById('previousMonth').addEventListener('click',() => changeMonth(-1));
+document.getElementById('nextMonth').addEventListener('click',() => changeMonth(1));
+document.getElementById('calendarDialog').addEventListener('click',event => {
+  if(event.target === event.currentTarget) event.currentTarget.close();
+});
+document.getElementById('routineButton').addEventListener('click',openRoutines);
+document.getElementById('closeRoutines').addEventListener('click',() => document.getElementById('routineDialog').close());
+document.getElementById('routineDialog').addEventListener('click',event => {
+  if(event.target === event.currentTarget) event.currentTarget.close();
+});
+document.getElementById('routineForm').addEventListener('submit',event => {
+  event.preventDefault();
+  const input = document.getElementById('routineInput');
+  const text = input.value.trim();
+  if(!text){
+    input.focus();
+    showToast('先写下一项需要重复的事吧');
+    return;
+  }
+  const startDate = document.getElementById('routineStart').value;
+  const frequency = document.getElementById('routineFrequency').value;
+  if(addRoutine(text,document.getElementById('routineQuadrant').value,frequency,startDate,document.getElementById('routineDifficulty').value)){
+    input.value = '';
+    input.focus();
+  }
+});
+document.getElementById('closeSchedule').addEventListener('click',() => document.getElementById('scheduleDialog').close());
+document.getElementById('cancelSchedule').addEventListener('click',() => document.getElementById('scheduleDialog').close());
+document.getElementById('scheduleDialog').addEventListener('click',event => {
+  if(event.target === event.currentTarget) event.currentTarget.close();
+});
+document.getElementById('scheduleDate').addEventListener('change',updateScheduleHint);
+document.querySelectorAll('input[name="scheduleMode"]').forEach(input => input.addEventListener('change',updateScheduleHint));
+document.getElementById('scheduleForm').addEventListener('submit',event => {
+  event.preventDefault();
+  const input = document.getElementById('scheduleInput');
+  const text = input.value.trim();
+  if(!text){
+    input.focus();
+    showToast('先写下日程内容吧');
+    return;
+  }
+  const targetDate = document.getElementById('scheduleDate').value;
+  if(!isDateKey(targetDate) || targetDate < currentDate){
+    showToast('请选择今天或未来的日期');
+    return;
+  }
+  const mode = document.querySelector('input[name="scheduleMode"]:checked').value;
+  addScheduledTask(text,document.getElementById('scheduleQuadrant').value,targetDate,mode,document.getElementById('scheduleDifficulty').value);
+});
+window.addEventListener('message',event => {
+  if(!window.WorkbenchBridge?.embedded || event.source !== window.parent) return;
+  const data = event.data;
+  if(!data || data.type !== 'workbench:open-todo' || !isDateKey(data.date) || typeof data.create !== 'boolean') return;
+  const request = {date:data.date,create:data.create};
+  if(!workbenchReady){
+    pendingWorkbenchOpen = request;
+    return;
+  }
+  openFromWorkbench(request);
+});
+document.addEventListener('visibilitychange',() => {
+  if(!document.hidden) refreshCurrentDate();
+});
+window.addEventListener('focus',refreshCurrentDate);
+document.getElementById('taskForm').addEventListener('submit',event => {
+  event.preventDefault();
+  if(!isViewingToday()) return;
+  const form = event.currentTarget;
+  const input = document.getElementById('taskInput');
+  const text = input.value.trim();
+  if(!text){
+    form.classList.remove('is-invalid');
+    void form.offsetWidth;
+    form.classList.add('is-invalid');
+    input.focus();
+    showToast('先写下一件要做的事吧');
+    return;
+  }
+  addTask(text,document.getElementById('quadrantSelect').value,document.getElementById('difficultySelect').value);
+  form.classList.remove('is-invalid');
+  input.value = '';
+  input.focus();
+});
+document.getElementById('taskInput').addEventListener('input',event => {
+  if(event.target.value.trim()) document.getElementById('taskForm').classList.remove('is-invalid');
+});
+function applyRemoteValue(key,value){
+  if(document.querySelector('dialog[open]')){
+    pendingRemoteValues.set(key,value);
+    showToast('另一台设备有更新，关闭当前编辑后加载');
+    return;
+  }
+  if(key === STORAGE_KEY){
+    tasks = value;
+    renderView();
+    window.WorkbenchBridge?.postSummary();
+  }else{
+    routines = value;
+    renderRoutines();
+    ensureRecurringTasks();
+    renderView();
+  }
+}
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.addEventListener('close',() => {
+    if(document.querySelector('dialog[open]') || !pendingRemoteValues.size) return;
+    const pending = [...pendingRemoteValues.entries()];
+    pendingRemoteValues.clear();
+    pending.forEach(([key,value]) => applyRemoteValue(key,value));
+  });
+});
+(async function init(){
+  await WorkbenchStorage.load([STORAGE_KEY, ROUTINE_STORAGE_KEY]);
+  tasks = loadTasks();
+  routines = loadRoutines();
+  document.getElementById('routineStart').min = currentDate;
+  document.getElementById('routineStart').value = currentDate;
+  buildBoard();
+  ensureRecurringTasks();
+  renderView();
+  renderRoutines();
+  saveTasks();
+  saveRoutines();
+  WorkbenchStorage.subscribe(STORAGE_KEY,event => {
+    if(event.source === 'remote') applyRemoteValue(STORAGE_KEY,event.value);
+  });
+  WorkbenchStorage.subscribe(ROUTINE_STORAGE_KEY,event => {
+    if(event.source === 'remote') applyRemoteValue(ROUTINE_STORAGE_KEY,event.value);
+  });
+  scheduleMidnightRefresh();
+  workbenchReady = true;
+  if(pendingWorkbenchOpen){
+    const request = pendingWorkbenchOpen;
+    pendingWorkbenchOpen = null;
+    openFromWorkbench(request);
+  }
+})();
+</script>
+</body>
+</html>
