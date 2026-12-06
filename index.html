@@ -82,10 +82,10 @@ label input,label select{margin-top:5px;}
 .month-summary .inc{color:var(--income);}
 
 /* 筛选 */
-.filter-bar{display:flex;gap:8px;padding:0 12px;margin-bottom:4px;align-items:center;}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px;margin-bottom:4px;align-items:center;}
 .chip{padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--border);font-size:13px;color:var(--muted);}
 .chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600;}
-.filter-bar select{width:auto;flex:1;font-size:13px;padding:7px 8px;}
+.filter-bar select{width:auto;flex:1 1 160px;font-size:13px;padding:7px 8px;}
 
 /* 流水列表 */
 .tx-group{margin:0 12px 12px;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(20,24,40,.05);}
@@ -362,6 +362,7 @@ const nowD = new Date();
 let curYM = { y: nowD.getFullYear(), m: nowD.getMonth()+1 };
 let filterType = 'all';
 let filterCat = '';
+let listSort = 'date-desc';
 let ledgerModalState = null;
 let editState = null;
 let pendingRemoteState = null;
@@ -546,6 +547,23 @@ function monthTxs(y, m){
 }
 function setFilterType(t){ filterType = t; filterCat = ''; renderList(); }
 function setFilterCat(v){ filterCat = v; renderList(); }
+function setListSort(v){
+  if(['date-desc','date-asc','amount-desc','amount-asc'].includes(v)) listSort = v;
+  renderList();
+}
+function renderTxRow(t,cm,showDate){
+  const c = cm[t.categoryId] || {name:'未知', icon:'❓'};
+  const detail = showDate ? `${t.date}${t.note ? ` · ${t.note}` : ''}` : t.note;
+  return `<div class="tx-row" onclick="openEditTx('${t.id}')">
+    <span class="tx-icon">${c.icon}</span>
+    <span class="tx-main">
+      <span class="tx-cat">${escapeHtml(c.name)}</span>
+      ${detail ? `<span class="tx-note">${escapeHtml(detail)}</span>` : ''}
+    </span>
+    <span class="tx-amt ${t.type}">${t.type==='income'?'+':'-'}¥${fmtCents(t.amount)}</span>
+    <button class="tx-del" onclick="event.stopPropagation();delTx('${t.id}')">×</button>
+  </div>`;
+}
 function renderList(){
   document.getElementById('listLedgerName').textContent = currentLedger().name;
   document.getElementById('listMonthLabel').textContent = `${curYM.y}年${curYM.m}月`;
@@ -558,39 +576,44 @@ function renderList(){
   const chips = [['all','全部'],['expense','支出'],['income','收入']].map(([v,label]) =>
     `<button class="chip ${filterType===v?'active':''}" onclick="setFilterType('${v}')">${label}</button>`).join('');
   const cats = state.categories.filter(c => filterType==='all' || c.type === filterType);
-  const sel = `<select onchange="setFilterCat(this.value)">
+  const sel = `<select aria-label="流水类别" onchange="setFilterCat(this.value)">
       <option value="">全部类别</option>
       ${cats.map(c => `<option value="${c.id}" ${filterCat===c.id?'selected':''}>${c.icon ? c.icon + ' ' : ''}${escapeHtml(c.name)}</option>`).join('')}
     </select>`;
-  document.getElementById('filterBar').innerHTML = chips + sel;
+  const sortOptions = [
+    ['date-desc','日期：最新优先'],
+    ['date-asc','日期：最早优先'],
+    ['amount-desc','金额：从高到低'],
+    ['amount-asc','金额：从低到高'],
+  ];
+  const sortSel = `<select id="listSort" aria-label="流水排序" onchange="setListSort(this.value)">
+    ${sortOptions.map(([value,label]) => `<option value="${value}" ${listSort===value?'selected':''}>${label}</option>`).join('')}
+  </select>`;
+  document.getElementById('filterBar').innerHTML = chips + sel + sortSel;
 
-  let list = txs
+  const list = txs
     .filter(t => filterType === 'all' || t.type === filterType)
-    .filter(t => !filterCat || t.categoryId === filterCat)
-    .sort((a,b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    .filter(t => !filterCat || t.categoryId === filterCat);
   if(!list.length){
     document.getElementById('txList').innerHTML = '<div class="empty">本月暂无流水，去「记一笔」吧</div>';
     return;
   }
+  const cm = catMap();
+  if(listSort.startsWith('amount')){
+    const direction = listSort === 'amount-desc' ? -1 : 1;
+    list.sort((a,b) => direction * (a.amount - b.amount) || b.createdAt - a.createdAt);
+    document.getElementById('txList').innerHTML = `<div class="tx-group">${list.map(t => renderTxRow(t,cm,true)).join('')}</div>`;
+    return;
+  }
+  const direction = listSort === 'date-desc' ? -1 : 1;
+  list.sort((a,b) => direction * a.date.localeCompare(b.date) || direction * (a.createdAt - b.createdAt));
   const groups = {};
   list.forEach(t => { (groups[t.date] = groups[t.date] || []).push(t); });
-  const cm = catMap();
-  document.getElementById('txList').innerHTML = Object.keys(groups).sort().reverse().map(date => {
+  const dates = Object.keys(groups).sort((a,b) => direction * a.localeCompare(b));
+  document.getElementById('txList').innerHTML = dates.map(date => {
     const d = parseDate(date);
     const wd = WEEK[new Date(d.y, d.m-1, d.d).getDay()];
-    const rows = groups[date].map(t => {
-      const c = cm[t.categoryId] || {name:'未知', icon:'❓'};
-      return `<div class="tx-row" onclick="openEditTx('${t.id}')">
-        <span class="tx-icon">${c.icon}</span>
-        <span class="tx-main">
-          <span class="tx-cat">${escapeHtml(c.name)}</span>
-          ${t.note ? `<span class="tx-note">${escapeHtml(t.note)}</span>` : ''}
-        </span>
-        <span class="tx-amt ${t.type}">${t.type==='income'?'+':'-'}¥${fmtCents(t.amount)}</span>
-        <button class="tx-del" onclick="event.stopPropagation();delTx('${t.id}')">×</button>
-      </div>`;
-    }).join('');
-    return `<div class="tx-group"><div class="tx-date">${date} ${wd}</div>${rows}</div>`;
+    return `<div class="tx-group"><div class="tx-date">${date} ${wd}</div>${groups[date].map(t => renderTxRow(t,cm,false)).join('')}</div>`;
   }).join('');
 }
 function delTx(id){
