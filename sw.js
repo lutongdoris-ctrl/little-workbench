@@ -1,4 +1,4 @@
-const CACHE_NAME = 'little-workbench-v10';
+const CACHE_NAME = 'little-workbench-v11';
 const APP_SHELL = [
   './',
   './workbench.html',
